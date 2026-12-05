@@ -95,6 +95,10 @@
   </p>
   <p><strong>Session:</strong> <code>{{ research_job_session_id }}</code></p>
   <p id="async-research-progress" role="status" aria-live="polite">Starting bounded research...</p>
+  <div id="async-research-stage-history-wrap" hidden>
+    <p class="trust-label computed">Stage history</p>
+    <ol id="async-research-stage-history"></ol>
+  </div>
   <p class="empty-state" id="async-research-error" hidden></p>
   <div id="async-research-result" hidden>
     <p class="trust-label computed">Verified research result</p>
@@ -561,6 +565,8 @@
     }
 
     const progressNode = document.getElementById("async-research-progress");
+    const stageHistoryWrap = document.getElementById("async-research-stage-history-wrap");
+    const stageHistoryNode = document.getElementById("async-research-stage-history");
     const errorNode = document.getElementById("async-research-error");
     const resultNode = document.getElementById("async-research-result");
     const narrativeNode = document.getElementById("async-research-narrative");
@@ -620,6 +626,21 @@
         list.appendChild(item);
       });
       wrap.hidden = false;
+    };
+
+    const renderStageHistory = (history) => {
+      if (!stageHistoryWrap || !stageHistoryNode || !history || history.length === 0) return;
+      stageHistoryNode.replaceChildren();
+      history.forEach((entry, index) => {
+        const item = document.createElement("li");
+        if (index === history.length - 1) {
+          item.setAttribute("aria-current", "step");
+        }
+        const label = entry && entry.label ? entry.label : "unknown stage";
+        item.textContent = `${label} — ${milliseconds(entry ? entry.elapsed_ms : null)}`;
+        stageHistoryNode.appendChild(item);
+      });
+      stageHistoryWrap.hidden = false;
     };
 
     const renderCitations = (citations) => {
@@ -856,6 +877,7 @@
             progressNode.textContent = `Queued for bounded research${elapsed === null ? "" : ` — ${milliseconds(elapsed)} elapsed`}.`;
           } else if (data.current_stage && data.current_stage.label) {
             progressNode.textContent = `Now: ${data.current_stage.label}. Research continues${elapsed === null ? "" : ` — ${milliseconds(elapsed)} elapsed`}.`;
+            renderStageHistory(data.current_stage.history);
           } else if (data.last_completed_stage) {
             progressNode.textContent = `Last completed: ${data.last_completed_stage}. Research continues${elapsed === null ? "" : ` — ${milliseconds(elapsed)} elapsed`}.`;
           } else {
