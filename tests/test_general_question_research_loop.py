@@ -184,3 +184,34 @@ def test_ask_template_renders_async_failure_detail_not_just_the_raw_state() -> N
     # Overall budget exhausted.
     assert "acquisitionPlanFunnel.skipped_budget_count" in template
     assert "funnel.acquisition_plan" in template
+
+
+def test_ask_template_renders_the_in_flight_stage_history() -> None:
+    """Issue #93 requires long-running stages to "remain visibly active with
+    honest progress state". `research_session_status.describe_current_stage`
+    (PR #257) already projects a bounded, labeled `current_stage.history` list
+    over the polling API, but until now the Ask page's polling script only ever
+    rendered the single most-recent stage label -- the history it fetches on
+    every poll was discarded. This renders that same list so a visitor sees how
+    far the bounded research loop has actually progressed, not just its current
+    step."""
+
+    template = (
+        Path(__file__).parents[1] / "knowledge_engine_web" / "templates" / "ask.html"
+    ).read_text(encoding="utf-8")
+
+    assert '<ol id="async-research-stage-history"></ol>' in template
+    assert 'id="async-research-stage-history-wrap" hidden' in template
+
+    assert "const renderStageHistory = (history) => {" in template
+    assert "renderStageHistory(data.current_stage.history);" in template
+
+    # Built with safe DOM APIs only, like every other list this page renders
+    # from server data -- never raw markup from the polled JSON.
+    render_fn_start = template.index("const renderStageHistory = (history) => {")
+    render_fn_end = template.index("const renderCitations = (citations) => {")
+    render_fn = template[render_fn_start:render_fn_end]
+    assert "innerHTML" not in render_fn
+    assert "createElement" in render_fn
+    assert "textContent" in render_fn
+    assert 'aria-current", "step"' in render_fn
