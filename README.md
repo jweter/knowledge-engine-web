@@ -8,13 +8,19 @@ use a local LLM to narrate retrieved evidence with required citations. Neither
 path authors evidence, relationships, or hidden confidence values; see "The
 Seam" below.
 
-Public entry points:
+Web entry points:
 
+- [Render alpha homepage](https://knowledge-engine-web-alpha.onrender.com/)
+  leads to the Evidence Explorer, guided demo, and Ask.
+- [Evidence Explorer](https://knowledge-engine-web-alpha.onrender.com/evidence)
+  searches reviewed records in the deployed evidence file and shows their
+  results, limitations, and source DOIs.
+- [Guided demo](https://knowledge-engine-web-alpha.onrender.com/demo) walks
+  through one real SELECT trial evidence record.
 - [Project showcase](https://knowledge-engine.steelzombie9999.chatgpt.site/)
-  -- the project mission and public front door.
-- [Working web alpha demo](https://knowledge-engine-web-alpha.onrender.com/demo)
-  -- this application's deployed, password-gated, point-in-time demonstration.
+  describes the long-term mission.
 
+The Render entry points use the same alpha access settings.
 The alpha is a live application over a published snapshot, not a live connection
 to core and not a claim that the scientific question has been answered.
 

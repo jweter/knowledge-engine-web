@@ -32,13 +32,15 @@ def test_no_auth_required_when_alpha_credentials_are_not_configured(
     assert response.status_code == 200
 
 
+@pytest.mark.parametrize("path", ["/", "/evidence", "/graph"])
 def test_request_without_credentials_is_rejected_when_alpha_auth_is_configured(
     monkeypatch: pytest.MonkeyPatch,
+    path: str,
 ) -> None:
     monkeypatch.setenv("KE_WEB_ALPHA_USERNAME", "tester")
     monkeypatch.setenv("KE_WEB_ALPHA_PASSWORD", "secret")
 
-    response = TestClient(app).get("/graph")
+    response = TestClient(app).get(path)
 
     assert response.status_code == 401
     assert response.headers["www-authenticate"] == 'Basic realm="Knowledge Engine alpha"'

@@ -204,8 +204,9 @@ body.ke-constellation::before {
 
 .ke-constellation .landing-hero-copy h1 {
   max-width: 18ch;
+  font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(2.55rem, 5.4vw, 4.55rem);
-  font-weight: 680;
+  font-weight: 400;
   letter-spacing: -0.045em;
   line-height: 0.98;
   color: transparent;
@@ -553,4 +554,20 @@ body.ke-constellation::before {
 .motion-toggle:focus-visible {
   outline: 2px solid rgba(114, 232, 255, 0.85);
   outline-offset: 2px;
+}
+
+.landing-art {
+  min-width: 0;
+}
+
+.landing-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mask-image: radial-gradient(ellipse at 52% 48%, #000 40%, transparent 74%);
+}
+
+.landing-final-cta .landing-graph-network {
+  width: min(100%, 36rem);
+  margin-inline: auto;
 }
