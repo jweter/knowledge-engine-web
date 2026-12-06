@@ -45,8 +45,11 @@ _QUESTION = "Does semaglutide reduce body weight versus placebo?"
 
 @pytest.fixture
 def fixture_server() -> Iterator[subprocess.Popen[str]]:
+    # Resolve the Windows Poetry ke.cmd launcher before CreateProcess is called.
+    ke = shutil.which("ke")
+    assert ke is not None
     server = subprocess.Popen(
-        ["ke", "online-evidence-fixture-server"],
+        [ke, "online-evidence-fixture-server"],
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
