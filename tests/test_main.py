@@ -1,5 +1,7 @@
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -933,6 +935,24 @@ def test_root_renders_the_landing_page(tmp_path: Path, monkeypatch: pytest.Monke
     )
     assert 'href="/demo"' in response.text
     assert "Stored claims" in response.text
+
+
+def test_webp_mime_registration_overrides_platform_association() -> None:
+    # Use a fresh interpreter so this test cannot depend on the host MIME
+    # database or the import order of the application in other tests.
+    probe = """
+import mimetypes
+mimetypes.add_type("application/octet-stream", ".webp")
+from knowledge_engine_web.main import app
+from fastapi.testclient import TestClient
+response = TestClient(app).get("/static/hero-evidence-map.webp")
+assert response.status_code == 200, response.status_code
+assert response.headers["content-type"] == "image/webp", response.headers
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", probe], capture_output=True, text=True, timeout=30, check=False
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_root_shows_real_graph_counts(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

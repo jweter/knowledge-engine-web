@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import mimetypes
 import time
 import uuid
 from collections.abc import Callable
@@ -141,6 +142,9 @@ app.add_middleware(AlphaBasicAuthMiddleware)
 # correlation ID and a logged duration, including responses the auth gate
 # itself produces (e.g. 401), not only requests that reach a route.
 app.add_middleware(RequestObservabilityMiddleware)
+# Python's MIME table can lack WebP or use an OS-specific association.
+# Register the packaged image type explicitly before Starlette serves it.
+mimetypes.add_type("image/webp", ".webp")
 app.mount("/static", StaticFiles(directory=str(_STATIC_DIR)), name="static")
 
 
