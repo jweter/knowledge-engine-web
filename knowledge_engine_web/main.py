@@ -71,6 +71,7 @@ from knowledge_engine_web.evidence_intelligence import (
 from knowledge_engine_web.evidence_reader import (
     EvidenceRecordDetail,
     count_evidence_records,
+    index_evidence_records_by_id,
     list_evidence_records_for_doi,
     read_evidence_record,
 )
@@ -179,16 +180,7 @@ def _whats_changed_baseline_path() -> Path:
 
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request) -> HTMLResponse:
-    """Render the public landing page: mission, real corpus numbers, one CTA.
-
-    Roadmap's "Current Project Path" item 1 ("One coherent public
-    journey") calls for connecting the mission-first public showcase
-    (https://knowledge-engine.steelzombie9999.chatgpt.site/) to this live
-    laboratory. This page is that connection point -- it never invents
-    copy or numbers the rest of the site doesn't already show: the corpus
-    stats and network visual reuse the exact same `read_graph_summary`/
-    `build_relationship_network_svg` path `/graph` uses.
-    """
+    """Show the project mission, entry points, and the current graph snapshot."""
 
     engine = _engine()
     summary = read_graph_summary(engine)
@@ -199,8 +191,9 @@ def index(request: Request) -> HTMLResponse:
         node_ids = {relationship.source_evidence_record_id for relationship in relationships} | {
             relationship.target_evidence_record_id for relationship in relationships
         }
+        records = index_evidence_records_by_id(evidence_path) if node_ids else {}
         for evidence_record_id in node_ids:
-            record = read_evidence_record(evidence_path, evidence_record_id)
+            record = records.get(evidence_record_id)
             if record is not None and record.source_title:
                 titles[evidence_record_id] = record.source_title
     network_svg = build_relationship_network_svg(relationships, titles, width=620, height=560)
@@ -208,6 +201,55 @@ def index(request: Request) -> HTMLResponse:
         request=request,
         name="index.html",
         context={"summary": summary, "network_svg": network_svg},
+    )
+
+
+@app.get("/evidence", response_class=HTMLResponse)
+def evidence_explorer(request: Request, q: str = "", direction: str = "") -> HTMLResponse:
+    """Browse reviewed evidence from the same data the Render application serves."""
+
+    path = _evidence_path()
+    records = index_evidence_records_by_id(path) if path is not None else {}
+    reviewed = [record for record in records.values() if record.review_status == "reviewed"]
+    directions = sorted(
+        {record.evidence_direction for record in reviewed if record.evidence_direction}
+    )
+    query = q.strip()[:160]
+    words = query.casefold().split()
+    selected_direction = direction if direction in directions else ""
+
+    matches = []
+    for record in reviewed:
+        if selected_direction and record.evidence_direction != selected_direction:
+            continue
+        searchable = " ".join(
+            text
+            for text in (
+                record.source_title,
+                record.source_doi,
+                record.research_question,
+                record.claim_text,
+                record.result_summary,
+                record.population,
+                record.intervention,
+                record.comparator,
+                record.outcome,
+            )
+            if text
+        ).casefold()
+        if all(word in searchable for word in words):
+            matches.append(record)
+
+    return templates.TemplateResponse(
+        request=request,
+        name="evidence_explorer.html",
+        context={
+            "records": matches,
+            "reviewed_count": len(reviewed),
+            "query": query,
+            "directions": directions,
+            "direction": selected_direction,
+        },
     )
 
 

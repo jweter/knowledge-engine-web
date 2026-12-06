@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Evidence Explorer | Knowledge Engine{% endblock %}
+{% block content %}
+<p class="eyebrow">Knowledge Engine alpha</p>
+<h1>Evidence Explorer</h1>
+<p>Search reviewed records by paper, DOI, or keywords. Each record includes the reported result, limitations, and the original source when available.</p>
+{% if snapshot.metadata %}
+<p class="snapshot-line">Snapshot generated <time datetime="{{ snapshot.metadata.generated_at }}">{{ snapshot.metadata.generated_at[:10] }} (UTC)</time>.</p>
+{% endif %}
+
+<form class="evidence-search" action="/evidence" method="get" role="search" aria-label="Reviewed evidence">
+  <label>Search evidence
+    <input type="search" name="q" value="{{ query }}" maxlength="160" placeholder="e.g. semaglutide" />
+  </label>
+  <label>Evidence direction
+    <select name="direction">
+      <option value="">All directions</option>
+      {% for option in directions %}
+      <option value="{{ option }}"{% if option == direction %} selected{% endif %}>{{ option | capitalize }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button type="submit">Search</button>
+</form>
+
+<h2>{{ records | length }} of {{ reviewed_count }} reviewed records</h2>
+{% if query or direction %}<p><a href="/evidence">Clear filters</a></p>{% endif %}
+{% for record in records %}
+<details class="evidence-result">
+  <summary>
+    {{ record.source_title or record.evidence_record_id }}
+    {% if record.evidence_direction %}<span>{{ record.evidence_direction | capitalize }}</span>{% endif %}
+  </summary>
+  <div>
+    {% if record.claim_text %}<h3>Extracted claim</h3><p>{{ record.claim_text }}</p>{% endif %}
+    {% if record.result_summary %}<h3>Reported result</h3><p>{{ record.result_summary }}</p>{% endif %}
+    <dl>
+      {% for label, value in (
+        ("Research question", record.research_question),
+        ("Study type", record.study_type | replace("_", " ") if record.study_type else none),
+        ("Population", record.population),
+        ("Intervention", record.intervention),
+        ("Comparator", record.comparator),
+        ("Outcome", record.outcome)
+      ) if value %}
+      <dt>{{ label }}</dt><dd>{{ value }}</dd>
+      {% endfor %}
+    </dl>
+    {% if record.limitations %}
+    <h3>Limitations</h3>
+    <ul>{% for limitation in record.limitations %}<li>{{ limitation }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if record.uncertainty_notes %}<h3>Uncertainty</h3><p>{{ record.uncertainty_notes }}</p>{% endif %}
+    {% if record.source_doi %}<p><a href="https://doi.org/{{ record.source_doi | urlencode }}">Open original paper</a></p>{% endif %}
+  </div>
+</details>
+{% else %}
+<p class="empty-state">
+  {% if reviewed_count %}No reviewed records match. Try fewer keywords or clear the direction filter.
+  {% else %}No reviewed evidence records are available in this snapshot.{% endif %}
+</p>
+{% endfor %}
+{% endblock %}

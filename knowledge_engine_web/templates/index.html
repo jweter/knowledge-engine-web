@@ -9,34 +9,22 @@
     <p class="eyebrow">Open-source scientific infrastructure</p>
     <h1>Human knowledge should compound.</h1>
     <p class="landing-lede">
-      The long-term mission is to help humanity preserve, connect, evaluate,
-      and apply scientific knowledge with traceable evidence and visible
-      uncertainty. <code>knowledge-engine-core</code> does not decide
-      scientific truth or hide its reasoning inside an AI model.
+      An evidence-first system for preserving research, tracing claims,
+      exposing uncertainty, and turning isolated findings into connected understanding.
     </p>
     <div class="landing-cta-row">
-      <a class="landing-cta-primary" href="/demo">See a real evidence-backed example &rarr;</a>
-      <a
-        class="landing-cta-secondary"
-        href="https://github.com/jweter/knowledge-engine-core"
-        target="_blank"
-        rel="noopener noreferrer"
-        >View on GitHub</a
-      >
+      <a class="landing-cta-primary" href="/evidence">Explore evidence</a>
+      <a class="landing-cta-secondary" href="/demo">Guided demo</a>
+      <a class="landing-cta-secondary" href="/ask">Ask a question</a>
     </div>
     <ul class="landing-trust-badges">
       <li>Traceable sources</li>
       <li>Visible uncertainty</li>
-      <li>Grounding-verified, not asserted</li>
+      <li>Human oversight</li>
     </ul>
   </div>
-  <div class="landing-hero-visual">
-    {% if network_svg %}
-    <div class="graph-network landing-graph-network">{{ network_svg | safe }}</div>
-    <p class="landing-visual-caption">A real, source-linked slice of the grounding-verified relationship graph -- not an illustration.</p>
-    {% else %}
-    <p class="empty-state">The relationship graph is unavailable in this snapshot.</p>
-    {% endif %}
+  <div class="landing-art" aria-hidden="true">
+    <img src="/static/hero-evidence-map.webp" alt="" width="1050" height="657" fetchpriority="high" />
   </div>
 </section>
 
@@ -47,7 +35,7 @@
   <div><strong>{{ summary.concepts_total }}</strong><span>Resolved concepts</span></div>
 </section>
 <p class="disclaimer landing-stats-caption">
-  Live counts from this deployment's current snapshot -- the same numbers
+  Counts from this deployment's current snapshot -- the same numbers
   <a href="/graph">the Graph Summary page</a> shows.
 </p>
 
@@ -81,16 +69,17 @@
   </div>
 </section>
 
-<section class="landing-final-cta">
-  <h2>Explore the vision, then see the real thing</h2>
-  <p>
-    The
-    <a href="https://knowledge-engine.steelzombie9999.chatgpt.site/" target="_blank" rel="noopener noreferrer"
-      >public showcase</a
-    >
-    describes where this is going. Everything on this alpha is real,
-    working, and source-linked today.
-  </p>
-  <a class="landing-cta-primary" href="/demo">Start with one real claim &rarr;</a>
+<section class="landing-final-cta" aria-labelledby="landing-graph-title">
+  <h2 id="landing-graph-title">See how evidence connects</h2>
+  {% if network_svg %}
+  <div class="landing-hero-visual">
+    <div class="graph-network landing-graph-network">{{ network_svg | safe }}</div>
+    <p class="landing-visual-caption">A source-linked excerpt from the relationship graph in this snapshot.</p>
+  </div>
+  {% else %}
+  <p>The relationship graph is unavailable in this snapshot.</p>
+  {% endif %}
+  <a class="landing-cta-secondary" href="/graph">Explore the graph</a>
+  <a class="landing-cta-secondary" href="https://github.com/jweter/knowledge-engine-web">View source on GitHub</a>
 </section>
 {% endblock %}

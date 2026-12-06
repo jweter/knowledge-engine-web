@@ -813,3 +813,84 @@ th {
     grid-template-columns: 1fr;
   }
 }
+
+.evidence-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.85rem;
+  margin-top: 1.4rem;
+}
+
+.evidence-search label {
+  display: grid;
+  min-width: 0;
+  gap: 0.35rem;
+}
+
+.evidence-search label:first-child {
+  flex: 1 1 16rem;
+}
+
+.evidence-search input,
+.evidence-search select,
+.evidence-search button {
+  min-height: 44px;
+  font: inherit;
+}
+
+.evidence-search input,
+.evidence-search select {
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-alt);
+  color: var(--text);
+  color-scheme: dark;
+}
+
+.evidence-search button {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.evidence-result {
+  margin-block: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-alt);
+}
+
+.evidence-result summary {
+  padding: 0.9rem 1rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.evidence-result summary span {
+  margin-inline-start: 0.5rem;
+  color: var(--link);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.evidence-result > div {
+  max-width: 76ch;
+  padding: 0 1rem 1rem;
+}
+
+.evidence-result dt {
+  margin-top: 0.55rem;
+  font-weight: 700;
+}
+
+.evidence-result dd {
+  margin: 0;
+}

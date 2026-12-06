@@ -925,6 +925,12 @@ def test_root_renders_the_landing_page(tmp_path: Path, monkeypatch: pytest.Monke
 
     assert response.status_code == 200
     assert "Human knowledge should compound." in response.text
+    assert 'href="/evidence">Explore evidence' in response.text
+    assert 'href="/ask">Ask a question' in response.text
+    assert (
+        TestClient(app).get("/static/hero-evidence-map.webp").headers["content-type"]
+        == "image/webp"
+    )
     assert 'href="/demo"' in response.text
     assert "Stored claims" in response.text
 
@@ -942,6 +948,58 @@ def test_root_shows_real_graph_counts(tmp_path: Path, monkeypatch: pytest.Monkey
 
     assert response.status_code == 200
     assert "<strong>1</strong>" in response.text
+
+
+def test_evidence_explorer_filters_reviewed_records_and_shows_sources(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "evidence_records.jsonl"
+    records = [
+        {
+            "evidence_record_id": "ev-support",
+            "source_title": "A Semaglutide Trial",
+            "source_doi": "10.1234/trial",
+            "limitations": ["Limited follow-up"],
+            "review_status": "reviewed",
+            "evidence_direction": "supports",
+        },
+        {
+            "evidence_record_id": "ev-qualify",
+            "source_title": "Semaglutide Follow-up",
+            "review_status": "reviewed",
+            "evidence_direction": "qualifies",
+        },
+        {
+            "evidence_record_id": "ev-draft",
+            "source_title": "Draft Semaglutide Trial",
+            "review_status": "draft",
+            "evidence_direction": "supports",
+        },
+    ]
+    path.write_text("\n".join(json.dumps(record) for record in records), encoding="utf-8")
+    monkeypatch.setenv("KE_WEB_EVIDENCE_RECORDS_PATH", str(path))
+    client = TestClient(app)
+    response = client.get("/evidence", params={"q": "SEMAGLUTIDE trial", "direction": "supports"})
+
+    assert response.status_code == 200
+    assert "1 of 2 reviewed records" in response.text
+    assert "A Semaglutide Trial" in response.text
+    assert "Limited follow-up" in response.text
+    assert "https://doi.org/10.1234/trial" in response.text
+    assert "Draft Semaglutide Trial" not in response.text
+    empty = client.get("/evidence", params={"q": "semaglutide trial", "direction": "qualifies"})
+    assert "No reviewed records match" in empty.text
+
+
+def test_evidence_explorer_handles_unavailable_evidence(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("KE_WEB_EVIDENCE_RECORDS_PATH", str(tmp_path / "missing.jsonl"))
+
+    response = TestClient(app).get("/evidence")
+
+    assert response.status_code == 200
+    assert "No reviewed evidence records are available in this snapshot" in response.text
 
 
 def test_demo_page_reports_missing_anchor_honestly(
