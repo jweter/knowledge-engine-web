@@ -133,7 +133,8 @@
         },
         {
           "id": "web-ask-online-fallback-acceptance",
-          "state": "PLANNED",
+          "state": "VERIFIED_COMPLETE",
+          "verification": ["https://github.com/jweter/knowledge-engine-web/pull/251 merged (capable-builder pull request)"],
           "objective": "Add a product-native acceptance test for the complete default /ask flow when no local corpus/Ollama is configured: a submitted question starts the real async Research job, the real online-evidence-only fallback runs against a deterministic fake Core CLI subprocess (not a Python-level mock of the fallback itself), the visitor polls GET /ask/session/{id} to a terminal state, and the result shows citations and uncertainty with bounded temp-data cleanup. This slice adds tests only; it does not change production behavior.",
           "acceptance": [
             "a test drives the real /ask route (local AI capability genuinely unavailable: no configured model) and the real GET /ask/session/{id} polling route through to a terminal job, with only the external `ke` executable replaced by a deterministic fake and online evidence enabled",
