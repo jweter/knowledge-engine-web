@@ -216,7 +216,8 @@
         },
         {
           "id": "web-research-state-badge",
-          "state": "PLANNED",
+          "state": "VERIFIED_COMPLETE",
+          "verification": ["https://github.com/jweter/knowledge-engine-web/pull/270 merged (capable-builder pull request)"],
           "objective": "Return a (label, css_class) tuple for a Research Report's research_state, matched case-insensitively after trimming whitespace: researched_answer, partial_answer, insufficient_evidence, blocked and provider_degraded each map to their own fixed label and css_class; every other value, including None, empty string, and any unrecognized string, maps to (\"Unknown\", \"is-unknown\"). Supports a server-rendered certainty badge for Layer 1/Layer 2 rendering without JavaScript.",
           "acceptance": [
             "research_state_badge returns the exact (label, css_class) pair for researched_answer, partial_answer, insufficient_evidence, blocked and provider_degraded, matched case-insensitively and after stripping surrounding whitespace",
