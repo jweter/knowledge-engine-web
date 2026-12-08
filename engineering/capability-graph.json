@@ -160,7 +160,8 @@
         },
         {
           "id": "web-evidence-source-label",
-          "state": "PLANNED",
+          "state": "VERIFIED_COMPLETE",
+          "verification": ["https://github.com/jweter/knowledge-engine-web/pull/269 merged (capable-builder pull request)"],
           "objective": "Return a short human-readable label for a Research job's evidence_source value, matching case-insensitively after stripping whitespace: \"local_corpus\" maps to \"Local indexed corpus\", \"online_evidence_only\" maps to \"Online evidence only (no local corpus)\", and every other value, including None, the empty string, and any unrecognized string, maps to \"Unknown evidence source\". Supports Ask/Mobile Review provenance disclosure for the completed async Research job payload (evidence_source in research_jobs.py) without needing JavaScript.",
           "acceptance": [
             "evidence_source_label returns the exact mapped label for \"local_corpus\" and \"online_evidence_only\", matched case-insensitively and after stripping surrounding whitespace",
@@ -265,116 +266,6 @@
               "call": "research_state_badge(\"  blocked  \")",
               "expected": ["Blocked", "is-blocked"],
               "why": "surrounding whitespace from a stored or serialized value must not change the match"
-            }
-          ]
-        },
-        {
-          "id": "web-acquisition-route-label",
-          "state": "PLANNED",
-          "objective": "Return a short human-readable label for a GQR-4 acquisition route value, matched case-insensitively after stripping whitespace: pmc_oa maps to \"PubMed Central (Open Access)\", europe_pmc_oa maps to \"Europe PMC (Open Access)\", core maps to \"CORE\", and unpaywall maps to \"Unpaywall\"; every other value, including None, the empty string, and any unrecognized string, maps to \"Unknown source\". Supports rendering the Layer-2 coverage panel's acquisition routes (research_coverage_presentation.py's AcquisitionRouteRow.route) without showing raw route codes.",
-          "acceptance": [
-            "acquisition_route_label returns the exact label for pmc_oa, europe_pmc_oa, core and unpaywall, matched case-insensitively and after stripping surrounding whitespace",
-            "acquisition_route_label returns \"Unknown source\" for None, the empty string, and any other unrecognized value, never raising",
-            "Canonical preflight, required CI checks and review must pass at the exact head; no gate may be weakened."
-          ],
-          "allowed_paths": [
-            "knowledge_engine_web/acquisition_route_labels.py",
-            "tests/test_acquisition_route_labels.py"
-          ],
-          "forbidden_paths": [
-            "engineering/**",
-            ".github/**",
-            "pyproject.toml",
-            "poetry.lock",
-            "docs/OWNER_APPROVED_ROADMAP_2026-10-25.md"
-          ],
-          "depends_on": [],
-          "capability_level": 1,
-          "runner_requirements": [
-            "code",
-            "local",
-            "offline"
-          ],
-          "acceptance_examples": [
-            {
-              "call": "acquisition_route_label(\"pmc_oa\")",
-              "expected": "PubMed Central (Open Access)",
-              "why": "pmc_oa is one of the four route literals research_coverage_presentation.py's AcquisitionRouteRow documents"
-            },
-            {
-              "call": "acquisition_route_label(\"UNPAYWALL\")",
-              "expected": "Unpaywall",
-              "why": "matching is case-insensitive like the sibling evidence_source_label and research_state_badge helpers"
-            },
-            {
-              "call": "acquisition_route_label(None)",
-              "expected": "Unknown source",
-              "why": "a route recorded before this field existed must not crash the label lookup"
-            },
-            {
-              "call": "acquisition_route_label(\"  core  \")",
-              "expected": "CORE",
-              "why": "surrounding whitespace from a stored or serialized value must not change the match"
-            },
-            {
-              "call": "acquisition_route_label(\"\")",
-              "expected": "Unknown source",
-              "why": "an empty string is a distinct edge from None and must still fail closed to the unknown label"
-            }
-          ]
-        },
-        {
-          "id": "web-job-status-label",
-          "state": "PLANNED",
-          "objective": "Return a short human-readable label for a Research job's status value, matched case-insensitively after stripping whitespace: queued maps to \"Queued\", running maps to \"Running\", completed maps to \"Completed\", and failed maps to \"Failed\"; every other value, including None, the empty string, and any unrecognized string, maps to \"Unknown\". Supports rendering research_jobs.py's durable job.status column as readable progress text without relying only on the client-side polling JavaScript in ask.html.",
-          "acceptance": [
-            "job_status_label returns the exact label for queued, running, completed and failed, matched case-insensitively and after stripping surrounding whitespace",
-            "job_status_label returns \"Unknown\" for None, the empty string, and any other unrecognized value, never raising",
-            "Canonical preflight, required CI checks and review must pass at the exact head; no gate may be weakened."
-          ],
-          "allowed_paths": [
-            "knowledge_engine_web/job_status_labels.py",
-            "tests/test_job_status_labels.py"
-          ],
-          "forbidden_paths": [
-            "engineering/**",
-            ".github/**",
-            "pyproject.toml",
-            "poetry.lock",
-            "docs/OWNER_APPROVED_ROADMAP_2026-10-25.md"
-          ],
-          "depends_on": [],
-          "capability_level": 1,
-          "runner_requirements": [
-            "code",
-            "local",
-            "offline"
-          ],
-          "acceptance_examples": [
-            {
-              "call": "job_status_label(\"queued\")",
-              "expected": "Queued",
-              "why": "queued is the initial status research_jobs.py writes when a job is created"
-            },
-            {
-              "call": "job_status_label(\"COMPLETED\")",
-              "expected": "Completed",
-              "why": "matching is case-insensitive like the sibling evidence_source_label and research_state_badge helpers"
-            },
-            {
-              "call": "job_status_label(None)",
-              "expected": "Unknown",
-              "why": "a malformed or legacy job row must not crash the label lookup"
-            },
-            {
-              "call": "job_status_label(\"  failed  \")",
-              "expected": "Failed",
-              "why": "surrounding whitespace from a stored or serialized value must not change the match"
-            },
-            {
-              "call": "job_status_label(\"\")",
-              "expected": "Unknown",
-              "why": "an empty string is a distinct edge from None and must still fail closed to Unknown"
             }
           ]
         }
