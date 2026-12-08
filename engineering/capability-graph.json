@@ -160,7 +160,8 @@
         },
         {
           "id": "web-evidence-source-label",
-          "state": "PLANNED",
+          "state": "VERIFIED_COMPLETE",
+          "verification": ["https://github.com/jweter/knowledge-engine-web/pull/269 merged (capable-builder pull request)"],
           "objective": "Return a short human-readable label for a Research job's evidence_source value, matching case-insensitively after stripping whitespace: \"local_corpus\" maps to \"Local indexed corpus\", \"online_evidence_only\" maps to \"Online evidence only (no local corpus)\", and every other value, including None, the empty string, and any unrecognized string, maps to \"Unknown evidence source\". Supports Ask/Mobile Review provenance disclosure for the completed async Research job payload (evidence_source in research_jobs.py) without needing JavaScript.",
           "acceptance": [
             "evidence_source_label returns the exact mapped label for \"local_corpus\" and \"online_evidence_only\", matched case-insensitively and after stripping surrounding whitespace",
