@@ -128,6 +128,7 @@ from knowledge_engine_web.research_session_status import (
     describe_current_stage,
     read_session_status,
 )
+from knowledge_engine_web.research_state_badges import research_state_badge
 from knowledge_engine_web.retrieval import SearchResult, answer_retrieval
 from knowledge_engine_web.snapshot_metadata import read_snapshot_metadata
 from knowledge_engine_web.whats_changed import build_whats_changed_summary
@@ -916,6 +917,11 @@ def ask(
         if copilot_result is not None
         else []
     )
+    research_state_badge_value = (
+        research_state_badge(copilot_result.research_state.state.value)
+        if copilot_result is not None
+        else None
+    )
 
     return templates.TemplateResponse(
         request=request,
@@ -929,6 +935,7 @@ def ask(
             "synthesis_unavailable_notice": synthesis_unavailable_notice,
             "copilot_result": copilot_result,
             "copilot_error": copilot_error,
+            "research_state_badge": research_state_badge_value,
             "coverage_panel": coverage_panel,
             "citation_entries": citation_entries,
             "async_research_enabled": async_research_enabled,

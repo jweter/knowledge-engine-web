@@ -2181,6 +2181,8 @@ def test_ask_renders_research_coverage_panel_for_a_researched_answer(
     )
 
     assert response.status_code == 200
+    assert '<span class="research-state-badge is-answered">Answered</span>' in response.text
+    assert "<code>researched_answer</code>" not in response.text
     assert "Research coverage" in response.text
     assert "run-creatine-001" in response.text
     assert "(partial)" in response.text

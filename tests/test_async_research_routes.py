@@ -157,6 +157,10 @@ def test_async_status_returns_durable_final_presentation_payload(
         session_id,
         {
             "research_state": "researched_answer",
+            "research_state_badge_label": "Answered",
+            "research_state_badge_css_class": "is-answered",
+            "evidence_source": "local_corpus",
+            "evidence_source_label": "Local indexed corpus",
             "narrative_releaseable": True,
             "narrative": "Grounded answer",
             "progress": {
@@ -185,6 +189,9 @@ def test_async_status_returns_durable_final_presentation_payload(
     assert payload["job_status"] == "completed"
     assert payload["result"]["narrative"] == "Grounded answer"
     assert payload["result"]["progress"]["newly_acquired_evidence_record_ids"] == ["ev-new"]
+    assert payload["result"]["research_state_badge_label"] == "Answered"
+    assert payload["result"]["research_state_badge_css_class"] == "is-answered"
+    assert payload["result"]["evidence_source_label"] == "Local indexed corpus"
 
 
 def test_async_status_reports_a_failed_job_so_the_page_stops_polling(

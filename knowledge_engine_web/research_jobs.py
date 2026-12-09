@@ -39,9 +39,11 @@ from knowledge_engine_web.ai_orchestration import (
     run_guarded_online_research_answer,
 )
 from knowledge_engine_web.config import Settings
+from knowledge_engine_web.evidence_source_labels import evidence_source_label
 from knowledge_engine_web.observability import logger as request_logger
 from knowledge_engine_web.online_evidence_orchestration import evaluate_online_evidence_capability
 from knowledge_engine_web.research_coverage_presentation import build_research_coverage_panel
+from knowledge_engine_web.research_state_badges import research_state_badge
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS web_research_jobs (
@@ -327,11 +329,16 @@ def _presentation_payload(result: WebResearchResult) -> dict[str, Any]:
     progress = research.progress_report
     funnel = research.conversion_funnel_report
     verification = research.verification
+    research_state = result.research_state.state.value
+    evidence_source = "local_corpus"
+    badge_label, badge_css_class = research_state_badge(research_state)
     return {
         "session_id": result.session_id,
         "question": result.question,
-        "research_state": result.research_state.state.value,
+        "research_state": research_state,
         "research_state_reason": result.research_state.reason,
+        "research_state_badge_label": badge_label,
+        "research_state_badge_css_class": badge_css_class,
         "narrative_releaseable": result.narrative_releaseable,
         "narrative": result.narrative if result.narrative_releaseable else None,
         "research_report": result.research_report.to_dict(),
@@ -342,7 +349,8 @@ def _presentation_payload(result: WebResearchResult) -> dict[str, Any]:
         "progress": progress.to_dict() if progress is not None else None,
         "conversion_funnel": funnel.to_dict() if funnel is not None else None,
         "coverage_panel": _coverage_panel_payload(result),
-        "evidence_source": "local_corpus",
+        "evidence_source": evidence_source,
+        "evidence_source_label": evidence_source_label(evidence_source),
     }
 
 
@@ -393,6 +401,8 @@ def _online_presentation_payload(
 
     report = result.report
     assert report is not None
+    evidence_source = "online_evidence_only"
+    badge_label, badge_css_class = research_state_badge(report.research_state)
     return {
         "session_id": session_id,
         "question": question,
@@ -401,6 +411,8 @@ def _online_presentation_payload(
             "Answered from on-demand online evidence retrieval; no local indexed "
             "corpus, Ollama, or synthesis model was used on this deployment."
         ),
+        "research_state_badge_label": badge_label,
+        "research_state_badge_css_class": badge_css_class,
         "narrative_releaseable": False,
         "narrative": None,
         "research_report": ResearchReportBuildResult(report=report, error_code=None).to_dict(),
@@ -411,7 +423,8 @@ def _online_presentation_payload(
         "progress": None,
         "conversion_funnel": None,
         "coverage_panel": None,
-        "evidence_source": "online_evidence_only",
+        "evidence_source": evidence_source,
+        "evidence_source_label": evidence_source_label(evidence_source),
         "online_search_run_id": result.search_run_id,
     }
 

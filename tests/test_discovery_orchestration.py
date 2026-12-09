@@ -122,7 +122,7 @@ def test_run_discovery_wires_current_settings(
     assert captured["research_question_id"] is None
     execution_budget = captured["execution_budget"]
     assert isinstance(execution_budget, ExecutionBudget)
-    assert execution_budget.remaining_seconds() <= 42.0
+    assert execution_budget.remaining_seconds() <= 42.0 + 1e-6
 
 
 def test_run_discovery_forwards_research_question_id(

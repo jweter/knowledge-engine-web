@@ -558,6 +558,10 @@ def test_online_presentation_payload_never_fabricates_local_session_fields() -> 
 
     assert payload["session_id"] == "job-session-1"
     assert payload["evidence_source"] == "online_evidence_only"
+    assert payload["evidence_source_label"] == "Online evidence only (no local corpus)"
+    assert payload["research_state"] == "partial_answer"
+    assert payload["research_state_badge_label"] == "Partial answer"
+    assert payload["research_state_badge_css_class"] == "is-partial"
     assert payload["online_search_run_id"] == "search-run-1"
     assert payload["narrative"] is None
     assert payload["narrative_releaseable"] is False
@@ -872,6 +876,22 @@ def test_presentation_payload_persists_acquisition_budget_exhaustion() -> None:
     payload = research_jobs._presentation_payload(result)
 
     assert payload["conversion_funnel"]["acquisition_plan"]["skipped_budget_count"] == 7
+
+
+def test_presentation_payload_includes_research_state_badge_and_evidence_source_label() -> None:
+    """The local-path durable payload must carry the already-computed badge and label
+    fields alongside the raw `research_state`/`evidence_source`, so `/ask/session/{id}`
+    and the synchronous `/ask` panel never have to re-derive them client-side."""
+
+    result = _fake_completed_web_result(research_state_value="partial_answer")
+
+    payload = research_jobs._presentation_payload(result)
+
+    assert payload["research_state"] == "partial_answer"
+    assert payload["research_state_badge_label"] == "Partial answer"
+    assert payload["research_state_badge_css_class"] == "is-partial"
+    assert payload["evidence_source"] == "local_corpus"
+    assert payload["evidence_source_label"] == "Local indexed corpus"
 
 
 def _stage_update(stage: str, sequence: int, detail: str = "") -> ResearchStageUpdate:

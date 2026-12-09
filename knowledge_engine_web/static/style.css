@@ -400,6 +400,34 @@ th {
   color: var(--status-skipped);
 }
 
+.research-state-badge {
+  font-weight: 600;
+}
+
+.research-state-badge.is-answered {
+  color: var(--status-ok);
+}
+
+.research-state-badge.is-partial {
+  color: var(--status-degraded);
+}
+
+.research-state-badge.is-insufficient {
+  color: var(--status-skipped);
+}
+
+.research-state-badge.is-blocked {
+  color: var(--status-critical);
+}
+
+.research-state-badge.is-degraded {
+  color: var(--status-degraded);
+}
+
+.research-state-badge.is-unknown {
+  color: var(--status-skipped);
+}
+
 .publication-status-banner.is-critical,
 .trust-warning.is-critical {
   color: var(--status-critical);
