@@ -269,6 +269,61 @@
               "why": "surrounding whitespace from a stored or serialized value must not change the match"
             }
           ]
+        },
+        {
+          "id": "web-wire-research-state-and-evidence-source-labels",
+          "state": "PLANNED",
+          "objective": "Wire the existing pure evidence_source_label and research_state_badge lookups into the Ask / Research Report UI so a visitor sees the mapped human-readable text (and, for research_state, a styled badge) instead of the raw machine value. On the synchronous /ask Jinja render, replace the raw research_state/evidence_source text in the Research Copilot result panel with the labelled/badged versions. On the async path, add the computed label and (label, css_class) fields to the GET /ask/session/{session_id} JSON result payload (in research_jobs.py's presentation-payload construction, not by re-deriving them client-side) and update ask.html's renderResult polling script to render those fields instead of the raw research_state/evidence_source strings. Add CSS rules for each research_state_badge css_class (is-answered, is-partial, is-insufficient, is-blocked, is-degraded, is-unknown), matching the existing discovery-status badge styling pattern in style.css. This slice only renders already-computed values; it does not change research_state or evidence_source semantics.",
+          "acceptance": [
+            "the synchronous /ask Research Copilot result panel renders research_state through research_state_badge as a labelled, styled element (not the raw enum value) for at least one case covered by an existing template-rendering test",
+            "research_jobs.py's local-path and online-path presentation payloads each include the research_state_badge (label, css_class) and the evidence_source_label string alongside the existing raw research_state/evidence_source fields, covered by a test on each payload builder",
+            "the GET /ask/session/{session_id} JSON response for a completed job includes those same added fields in its result, covered by a route test",
+            "ask.html's client-side renderResult function reads the server-provided label/css_class fields to render the research-state badge and evidence-source label, instead of using the raw research_state/evidence_source strings directly",
+            "style.css defines a rule for every research_state_badge css_class value (is-answered, is-partial, is-insufficient, is-blocked, is-degraded, is-unknown)",
+            "Canonical preflight, required CI checks and review must pass at the exact head; no gate may be weakened."
+          ],
+          "allowed_paths": [
+            "knowledge_engine_web/**",
+            "tests/**",
+            "docs/**"
+          ],
+          "forbidden_paths": [
+            "engineering/**",
+            ".github/**",
+            "pyproject.toml",
+            "poetry.lock",
+            "docs/OWNER_APPROVED_ROADMAP_2026-10-25.md"
+          ],
+          "depends_on": [
+            "web-evidence-source-label",
+            "web-research-state-badge"
+          ],
+          "capability_level": 4
+        },
+        {
+          "id": "web-research-state-badge-ui-acceptance",
+          "state": "PLANNED",
+          "objective": "Add a product-native browser acceptance test proving a visitor actually sees the mapped research-state badge and evidence-source label, not just that the underlying JSON payload contains them. Drive a real /ask submission through to a terminal async research session (reusing the repository's existing browser end-to-end test fixtures/fake Core CLI pattern) and assert the rendered DOM shows the expected badge text and its css_class, and the expected evidence-source label text, for the session's actual research_state/evidence_source. This slice adds tests only; it does not change production behavior.",
+          "acceptance": [
+            "a browser end-to-end test (using this repository's existing e2e fixture pattern) submits a question, polls the async session to a terminal state, and asserts the rendered page shows the correct research_state_badge label text and that the badge element carries the expected css_class",
+            "the same or a companion test asserts the rendered evidence_source_label text matches the session's evidence_source",
+            "Canonical preflight, required CI checks and review must pass at the exact head; no gate may be weakened."
+          ],
+          "allowed_paths": [
+            "tests/**",
+            "docs/**"
+          ],
+          "forbidden_paths": [
+            "engineering/**",
+            ".github/**",
+            "pyproject.toml",
+            "poetry.lock",
+            "docs/OWNER_APPROVED_ROADMAP_2026-10-25.md"
+          ],
+          "depends_on": [
+            "web-wire-research-state-and-evidence-source-labels"
+          ],
+          "capability_level": 3
         }
       ]
     }
