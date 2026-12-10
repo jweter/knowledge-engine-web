@@ -92,8 +92,13 @@ def test_job_lifecycle_is_durable_across_connections(tmp_path: Path) -> None:
     ("state", "label", "css", "source", "source_label"),
     [
         ("indexed_answer", "Indexed answer", "is-answered", "local_corpus", "Local indexed corpus"),
-        ("partial_answer", "Partial answer", "is-partial", "online_evidence_only",
-         "Online evidence only (no local corpus)"),
+        (
+            "partial_answer",
+            "Partial answer",
+            "is-partial",
+            "online_evidence_only",
+            "Online evidence only (no local corpus)",
+        ),
         ("future_state", "Unknown", "is-unknown", "future_source", "Unknown evidence source"),
     ],
 )
