@@ -80,8 +80,46 @@ def test_job_lifecycle_is_durable_across_connections(tmp_path: Path) -> None:
     assert completed is not None
     assert completed.status == "completed"
     assert completed.terminal
-    assert completed.result == payload
+    assert completed.result == {
+        **payload,
+        "research_state_badge_label": "Answered",
+        "research_state_badge_css_class": "is-answered",
+    }
     assert completed.visitor_error is None
+
+
+@pytest.mark.parametrize(
+    ("state", "label", "css", "source", "source_label"),
+    [
+        ("indexed_answer", "Indexed answer", "is-answered", "local_corpus", "Local indexed corpus"),
+        ("partial_answer", "Partial answer", "is-partial", "online_evidence_only",
+         "Online evidence only (no local corpus)"),
+        ("future_state", "Unknown", "is-unknown", "future_source", "Unknown evidence source"),
+    ],
+)
+def test_legacy_payload_labels_are_derived_without_rewriting_storage(
+    tmp_path: Path, state: str, label: str, css: str, source: str, source_label: str
+) -> None:
+    path = str(tmp_path / "legacy-labels.sqlite3")
+    research_jobs.create_research_job(
+        path, session_id="old", research_question_id="question", question="Legacy question"
+    )
+    payload = {"research_state": state, "evidence_source": source, "narrative_releaseable": False}
+    research_jobs._mark_completed(path, "old", payload)
+    result = research_jobs.read_research_job(path, "old")
+    assert result is not None
+    assert result.result == {
+        **payload,
+        "research_state_badge_label": label,
+        "research_state_badge_css_class": css,
+        "evidence_source_label": source_label,
+    }
+    with sqlite3.connect(path) as conn:
+        stored = conn.execute(
+            "SELECT result_json FROM web_research_jobs WHERE session_id = ?", ("old",)
+        ).fetchone()
+    assert stored is not None
+    assert json.loads(stored[0]) == payload
 
 
 def test_failed_job_persists_only_sanitized_visitor_message(tmp_path: Path) -> None:
