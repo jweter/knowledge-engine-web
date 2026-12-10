@@ -96,6 +96,19 @@ Covered so far:
   manual_accessibility_checklist.md` row 7a still calls for (that row also
   requires confirming real screen-reader operability, which this scripted
   Tab/Enter sequence does not establish).
+- `tests/test_research_state_badge_ui_acceptance_e2e.py` drives a real `/ask`
+  form submission through to a terminal async Research session with only the
+  external `ke` executable replaced by a deterministic fake (the same
+  fake-Core-CLI contract `tests/test_ask_online_fallback_acceptance.py`
+  already proved against the real online-evidence-only fallback path, not a
+  Python-level mock of any `knowledge_engine_web` orchestration module) and
+  asserts the rendered DOM -- not just the `GET /ask/session/{id}` JSON --
+  shows the mapped research-state badge text and `css_class`
+  (`#async-research-state`, "Partial answer" / `is-partial`) and the mapped
+  evidence-source label text (`#async-research-evidence-source`, "Online
+  evidence only (no local corpus)") that `ask.html`'s `renderResult` renders
+  from `research_state_badge_label`/`research_state_badge_css_class`/
+  `evidence_source_label`.
 
 This first pass already caught and fixed two real rendering bugs, not test
 artifacts: `.snapshot-line` (the footer's snapshot metadata line, which can
@@ -108,10 +121,15 @@ implicit browser behavior. See `knowledge_engine_web/static/style.css`.
 
 Not yet covered: `docs/INDUSTRY_REALITY_CHECK.md`'s remaining critical-path
 scenarios that require real, durable async Research capability to exercise
-honestly -- indexed miss -> research-required state, partial-answer updates,
-degraded-provider state, and durable Research-session refresh/resume. This
-repository will not fake that backend authority merely to gain browser
-coverage (see `docs/agent-development-policy.md` section 1). Real-browser
+honestly -- indexed miss -> research-required state, degraded-provider
+state, and durable Research-session refresh/resume. This repository will not
+fake that backend authority merely to gain browser coverage (see
+`docs/agent-development-policy.md` section 1): the one partial-answer
+scenario now covered above drives the real async job executor and the real
+online-evidence-only fallback orchestration, with only the external `ke`
+subprocess boundary replaced by a deterministic fake, the same boundary
+`ai_orchestration.py`/`online_evidence_orchestration.py` already treat as
+this repository's one supported point of substitution. Real-browser
 authentication and indexed-path refresh/resume are now covered (above).
 Extend this module -- or add sibling modules following the same pattern --
 rather than re-deriving the live-server/fixture-data approach.
