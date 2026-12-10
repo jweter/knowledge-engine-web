@@ -17,6 +17,9 @@ from __future__ import annotations
 #: case-insensitively; an unrecognized state (including a future AI revision's
 #: new value) renders as `_UNKNOWN_BADGE` rather than raising.
 _RESEARCH_STATE_BADGES: dict[str, tuple[str, str]] = {
+    "indexed_answer": ("Indexed answer", "is-answered"),
+    "research_required": ("Research required", "is-partial"),
+    "researching": ("Researching", "is-partial"),
     "researched_answer": ("Answered", "is-answered"),
     "partial_answer": ("Partial answer", "is-partial"),
     "insufficient_evidence": ("Insufficient evidence", "is-insufficient"),
@@ -35,7 +38,7 @@ def research_state_badge(research_state: str | None) -> tuple[str, str]:
     all fail closed to `("Unknown", "is-unknown")` rather than raising.
     """
 
-    if research_state is None:
+    if not isinstance(research_state, str):
         return _UNKNOWN_BADGE
     normalized = research_state.strip().lower()
     return _RESEARCH_STATE_BADGES.get(normalized, _UNKNOWN_BADGE)
