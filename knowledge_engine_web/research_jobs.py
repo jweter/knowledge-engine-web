@@ -181,6 +181,19 @@ def read_research_job(session_db_path: str, session_id: str) -> ResearchJobView 
         return None
     result_json = row["result_json"]
     result = json.loads(str(result_json)) if result_json else None
+    # Old durable jobs predate presentation fields. Enrich the read projection
+    # without modifying stored evidence or inventing a missing source.
+    if isinstance(result, dict):
+        state = result.get("research_state")
+        source = result.get("evidence_source")
+        if "research_state" in result:
+            label, css_class = research_state_badge(state if isinstance(state, str) else None)
+            result["research_state_badge_label"] = label
+            result["research_state_badge_css_class"] = css_class
+        if "evidence_source" in result:
+            result["evidence_source_label"] = evidence_source_label(
+                source if isinstance(source, str) else None
+            )
     # `request_id` was added after this table's original schema; a database
     # file created before that migration ran (and never since written to,
     # which is the only thing that triggers `_ensure_schema`) may still lack
