@@ -106,8 +106,9 @@
     <p id="async-research-narrative"></p>
     <p id="async-research-state-explanation" class="trust-warning" hidden></p>
     <dl>
-      <dt>Research state</dt><dd id="async-research-state"></dd>
+      <dt>Research state</dt><dd><span id="async-research-state" class="research-state-badge"></span></dd>
       <dt>Research state reason</dt><dd id="async-research-state-reason"></dd>
+      <dt>Evidence source</dt><dd id="async-research-evidence-source"></dd>
       <dt>Evidence used</dt><dd id="async-research-evidence-counts"></dd>
       <dt>Provider coverage</dt><dd id="async-research-provider-coverage"></dd>
       <dt>Measured research latency</dt><dd id="async-research-latency"></dd>
@@ -183,7 +184,7 @@
   {% set failed_steps = copilot_result.workflow.steps | rejectattr('succeeded') | list %}
   <p>
     <strong>Session:</strong> <code>{{ copilot_result.session_id }}</code><br />
-    <strong>Research state:</strong> <code>{{ copilot_result.research_state.state.value }}</code><br />
+    <strong>Research state:</strong> <span class="research-state-badge {{ research_state_badge[1] }}">{{ research_state_badge[0] }}</span><br />
     <strong>Workflow:</strong> {% if failed_steps %}{{ failed_steps | length }} step(s) failed{% else %}completed{% endif %}<br />
     <strong>Close gate:</strong> {{ copilot_result.close_result.status.value }}<br />
     <strong>Verification:</strong>
@@ -571,6 +572,7 @@
     const resultNode = document.getElementById("async-research-result");
     const narrativeNode = document.getElementById("async-research-narrative");
     const stateNode = document.getElementById("async-research-state");
+    const evidenceSourceNode = document.getElementById("async-research-evidence-source");
     const stateReasonNode = document.getElementById("async-research-state-reason");
     const stateExplanationNode = document.getElementById("async-research-state-explanation");
     const evidenceNode = document.getElementById("async-research-evidence-counts");
@@ -750,7 +752,11 @@
             ? result.narrative
             : "Research completed, but deterministic verification or the Research ISA close gate did not permit a narrative to be released.";
       }
-      if (stateNode) stateNode.textContent = result.research_state || "unknown";
+      if (stateNode) {
+        stateNode.textContent = text(result.research_state_badge_label, "Unknown");
+        stateNode.className = `research-state-badge ${result.research_state_badge_css_class || "is-unknown"}`;
+      }
+      if (evidenceSourceNode) evidenceSourceNode.textContent = text(result.evidence_source_label);
       if (stateReasonNode) stateReasonNode.textContent = text(result.research_state_reason);
       if (stateExplanationNode) {
         const message = RESEARCH_STATE_MESSAGES[result.research_state];
