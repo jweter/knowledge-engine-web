@@ -325,6 +325,61 @@
             "web-wire-research-state-and-evidence-source-labels"
           ],
           "capability_level": 3
+        },
+        {
+          "id": "web-research-latency-label",
+          "state": "PLANNED",
+          "objective": "Return a short human-readable latency label for a millisecond duration. None maps to \"not recorded\". 1000 or more maps to the value divided by 1000, rounded to one decimal place using round-half-away-from-zero, with a trailing \"s\" (e.g. \"1.0s\"); 1000 itself falls on the seconds side of that boundary. Any other value, including zero or a negative number, maps to the integer value itself with a trailing \"ms\" and no decimal point. Mirrors ask.html's JS milliseconds() helper so a future server-rendered fallback can show the same text without JavaScript.",
+          "acceptance": [
+            "format_research_latency_ms returns \"not recorded\" for None, the integer value with a trailing \"ms\" for any value below 1000 (including zero and negative), and the value divided by 1000 rounded to one decimal place with a trailing \"s\" for 1000 or more",
+            "rounding to one decimal place uses round-half-away-from-zero and the function never raises for any int input",
+            "Canonical preflight, required CI checks and review must pass at the exact head; no gate may be weakened."
+          ],
+          "allowed_paths": [
+            "knowledge_engine_web/research_latency_labels.py",
+            "tests/test_research_latency_labels.py"
+          ],
+          "forbidden_paths": [
+            "engineering/**",
+            ".github/**",
+            "pyproject.toml",
+            "poetry.lock",
+            "docs/OWNER_APPROVED_ROADMAP_2026-10-25.md"
+          ],
+          "depends_on": [],
+          "capability_level": 1,
+          "runner_requirements": [
+            "code",
+            "local",
+            "offline"
+          ],
+          "acceptance_examples": [
+            {
+              "call": "format_research_latency_ms(None)",
+              "expected": "not recorded",
+              "why": "latency is not always recorded (e.g. the online-evidence-only fallback path), and the lookup must not crash on a missing value"
+            },
+            {
+              "call": "format_research_latency_ms(999)",
+              "expected": "999ms",
+              "why": "just below the 1000ms boundary stays in the millisecond branch with no decimal point"
+            },
+            {
+              "call": "format_research_latency_ms(1000)",
+              "expected": "1.0s",
+              "why": "1000 itself is the seconds boundary, not milliseconds, and always shows exactly one decimal digit"
+            },
+            {
+              "call": "format_research_latency_ms(1250)",
+              "expected": "1.3s",
+              "why": "rounding a non-exact decimal (1.25) to one decimal place must round half away from zero rather than truncate or round half to even"
+            },
+            {
+              "call": "format_research_latency_ms(-5)",
+              "expected": "-5ms",
+              "why": "a negative value is formatted the same as any other sub-1000 value rather than raising or producing a nonsensical seconds label"
+            }
+          ]
         }
       ]
     }
