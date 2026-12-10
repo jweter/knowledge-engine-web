@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pytest
+from knowledge_engine_ai.copilot.research_state import ResearchState
 
 from knowledge_engine_web.research_state_badges import research_state_badge
 
@@ -8,6 +9,9 @@ from knowledge_engine_web.research_state_badges import research_state_badge
 @pytest.mark.parametrize(
     ("research_state", "expected"),
     [
+        ("indexed_answer", ("Indexed answer", "is-answered")),
+        ("research_required", ("Research required", "is-partial")),
+        ("researching", ("Researching", "is-partial")),
         ("researched_answer", ("Answered", "is-answered")),
         ("partial_answer", ("Partial answer", "is-partial")),
         ("insufficient_evidence", ("Insufficient evidence", "is-insufficient")),
@@ -50,3 +54,8 @@ def test_whitespace_only_string_maps_to_unknown_badge() -> None:
 
 def test_unrecognized_string_maps_to_unknown_badge_without_raising() -> None:
     assert research_state_badge("totally_unknown_state") == ("Unknown", "is-unknown")
+
+
+@pytest.mark.parametrize("state", list(ResearchState))
+def test_all_ai_workflow_states_have_labels(state: ResearchState) -> None:
+    assert research_state_badge(state.value) != ("Unknown", "is-unknown")
