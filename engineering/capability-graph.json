@@ -436,7 +436,8 @@
         },
         {
           "id": "web-research-display-text",
-          "state": "PLANNED",
+          "state": "VERIFIED_COMPLETE",
+          "verification": ["https://github.com/jweter/knowledge-engine-web/pull/282 merged (capable-builder pull request)"],
           "objective": "Return a value converted to text, or a fallback when the value is missing. None and the empty string map to the given fallback (default \"not available\"); any other value, including 0, False, and a whitespace-only string, maps to str(value) unchanged by trimming or case. Mirrors ask.html's JS text() helper's default-fallback field rendering so a future server-rendered fallback can show the same placeholder text without JavaScript.",
           "acceptance": [
             "display_text returns the given fallback (default \"not available\") for None and the empty string, and str(value) for every other value including 0, False and a whitespace-only string, never raising",
