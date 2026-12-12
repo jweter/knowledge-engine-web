@@ -672,6 +672,148 @@
               "why": "a progress record without either id list must not crash the summary, matching the JS helper's `|| []` fallback"
             }
           ]
+        },
+        {
+          "id": "web-provider-row-label",
+          "state": "PLANNED",
+          "objective": "Return a one-line provider coverage row label. Given provider, label and an optional reason, return \"{provider}: {label}\", appending \" ({reason})\" only when reason is truthy; a falsy reason (None or empty string) appends nothing, and the function never raises. Mirrors ask.html's JS coverageProvidersNode row-text template for a future no-JavaScript fallback.",
+          "acceptance": [
+            "provider_row_label returns \"{provider}: {label}\" with \" ({reason})\" appended only when reason is truthy",
+            "a falsy reason (None or the empty string) appends nothing, never raising",
+            "Canonical preflight, required CI checks and review must pass at the exact head; no gate may be weakened."
+          ],
+          "allowed_paths": [
+            "knowledge_engine_web/provider_row_labels.py",
+            "tests/test_provider_row_labels.py"
+          ],
+          "forbidden_paths": [
+            "engineering/**",
+            ".github/**",
+            "pyproject.toml",
+            "poetry.lock",
+            "docs/OWNER_APPROVED_ROADMAP_2026-10-25.md"
+          ],
+          "depends_on": [],
+          "capability_level": 1,
+          "runner_requirements": [
+            "code",
+            "local",
+            "offline"
+          ],
+          "acceptance_examples": [
+            {
+              "call": "provider_row_label(\"semantic_scholar\", \"Attempted\", \"rate limited\")",
+              "expected": "semantic_scholar: Attempted (rate limited)",
+              "why": "a truthy reason is appended in parentheses after the provider/label pair"
+            },
+            {
+              "call": "provider_row_label(\"arxiv\", \"Succeeded\", null)",
+              "expected": "arxiv: Succeeded",
+              "why": "a missing reason adds nothing, matching the JS ternary's falsy branch"
+            },
+            {
+              "call": "provider_row_label(\"core\", \"Skipped\", \"\")",
+              "expected": "core: Skipped",
+              "why": "an empty-string reason is falsy just like None and must not render empty parentheses"
+            }
+          ]
+        },
+        {
+          "id": "web-acquisition-route-failure-label",
+          "state": "PLANNED",
+          "objective": "Return a one-line acquisition-route failure label. Given a route name, an error and a skipped_reason, return \"{route}: {error}\" when error is truthy, else \"{route}: {skipped_reason}\" rendered as given even if falsy, and the function never raises. Mirrors ask.html's JS acquisition_routes failure-row template (`route.error || route.skipped_reason`) for a future no-JavaScript fallback.",
+          "acceptance": [
+            "acquisition_route_failure_label returns \"{route}: {error}\" when error is truthy, regardless of skipped_reason",
+            "when error is falsy, acquisition_route_failure_label returns \"{route}: {skipped_reason}\" with skipped_reason rendered as given, never raising",
+            "Canonical preflight, required CI checks and review must pass at the exact head; no gate may be weakened."
+          ],
+          "allowed_paths": [
+            "knowledge_engine_web/acquisition_route_failure_labels.py",
+            "tests/test_acquisition_route_failure_labels.py"
+          ],
+          "forbidden_paths": [
+            "engineering/**",
+            ".github/**",
+            "pyproject.toml",
+            "poetry.lock",
+            "docs/OWNER_APPROVED_ROADMAP_2026-10-25.md"
+          ],
+          "depends_on": [],
+          "capability_level": 1,
+          "runner_requirements": [
+            "code",
+            "local",
+            "offline"
+          ],
+          "acceptance_examples": [
+            {
+              "call": "acquisition_route_failure_label(\"openalex\", \"timeout\", null)",
+              "expected": "openalex: timeout",
+              "why": "a truthy error takes priority over skipped_reason, matching the JS `||` short-circuit"
+            },
+            {
+              "call": "acquisition_route_failure_label(\"crossref\", null, \"budget exhausted\")",
+              "expected": "crossref: budget exhausted",
+              "why": "a falsy error falls back to skipped_reason"
+            },
+            {
+              "call": "acquisition_route_failure_label(\"s2\", \"\", \"no candidates\")",
+              "expected": "s2: no candidates",
+              "why": "an empty-string error is falsy just like None, so skipped_reason is used instead"
+            }
+          ]
+        },
+        {
+          "id": "web-mobile-review-recorded-message",
+          "state": "PLANNED",
+          "objective": "Return the mobile-review recorded-verdict message, or None when there is nothing to show. A falsy review or review \"UNREVIEWED\" maps to None. Otherwise return \"Recorded verdict: {review} -- {authoritative}{history_note}\", where authoritative is \"authoritative -- build {display_text(review_build_commit)}\" if review_authoritative else a fixed not-yet-authoritative sentence, and history_note is \" ({count} verdicts recorded for this session; this is the latest)\" only when review_history_count is greater than 1. Mirrors ask.html's renderMobileReview recorded-verdict branch.",
+          "acceptance": [
+            "mobile_review_recorded_message returns None when review is falsy (None or empty string) or equals \"UNREVIEWED\" exactly, never raising",
+            "otherwise it returns the fixed \"Recorded verdict: ...\" sentence, choosing the authoritative clause from review_authoritative (using display_text's default fallback for a missing review_build_commit) and appending the history note only when review_history_count is greater than 1",
+            "Canonical preflight, required CI checks and review must pass at the exact head; no gate may be weakened."
+          ],
+          "allowed_paths": [
+            "knowledge_engine_web/mobile_review_recorded_messages.py",
+            "tests/test_mobile_review_recorded_messages.py"
+          ],
+          "forbidden_paths": [
+            "engineering/**",
+            ".github/**",
+            "pyproject.toml",
+            "poetry.lock",
+            "docs/OWNER_APPROVED_ROADMAP_2026-10-25.md"
+          ],
+          "depends_on": [
+            "web-research-display-text"
+          ],
+          "capability_level": 1,
+          "runner_requirements": [
+            "code",
+            "local",
+            "offline"
+          ],
+          "acceptance_examples": [
+            {
+              "call": "mobile_review_recorded_message(\"PASS\", true, \"abc123\", 1)",
+              "expected": "Recorded verdict: PASS -- authoritative -- build abc123",
+              "why": "an authoritative review with a build commit and no extra history note"
+            },
+            {
+              "call": "mobile_review_recorded_message(\"FAIL\", false, null, 3)",
+              "expected": "Recorded verdict: FAIL -- not yet authoritative: no exact build identity was configured when this was recorded (3 verdicts recorded for this session; this is the latest)",
+              "why": "a non-authoritative review with more than one recorded verdict appends the history note"
+            },
+            {
+              "call": "mobile_review_recorded_message(\"UNREVIEWED\", true, \"abc123\", 5)",
+              "expected": null,
+              "why": "the exact sentinel value UNREVIEWED has nothing to show regardless of the other fields"
+            },
+            {
+              "call": "mobile_review_recorded_message(null, false, null, null)",
+              "expected": null,
+              "why": "a session with no recorded review must not crash the lookup"
+            }
+          ]
         }
       ]
     }
