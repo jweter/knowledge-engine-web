@@ -329,7 +329,8 @@
         },
         {
           "id": "web-research-latency-label",
-          "state": "PLANNED",
+          "state": "VERIFIED_COMPLETE",
+          "verification": ["https://github.com/jweter/knowledge-engine-web/pull/278 merged (capable-builder pull request)"],
           "objective": "Return a short human-readable latency label for a millisecond duration. None maps to \"not recorded\". 1000 or more maps to the value divided by 1000, rounded to one decimal place using round-half-away-from-zero, with a trailing \"s\" (e.g. \"1.0s\"); 1000 itself falls on the seconds side of that boundary. Any other value, including zero or a negative number, maps to the integer value itself with a trailing \"ms\" and no decimal point. Mirrors ask.html's JS milliseconds() helper so a future server-rendered fallback can show the same text without JavaScript.",
           "acceptance": [
             "format_research_latency_ms returns \"not recorded\" for None, the integer value with a trailing \"ms\" for any value below 1000 (including zero and negative), and the value divided by 1000 rounded to one decimal place with a trailing \"s\" for 1000 or more",
