@@ -532,6 +532,146 @@
               "why": "when nothing is reported, the panel discloses that explicitly rather than showing a blank field"
             }
           ]
+        },
+        {
+          "id": "web-grounding-failure-message",
+          "state": "PLANNED",
+          "objective": "Return a grounding-failure summary message for a Research Report's coverage panel. A falsy grounding_failure_count (zero or None) maps to \"none\"; any other value maps to \"{count} staged record(s) failed grounding verification and were not promoted.\" with the count interpolated exactly as given, and the function never raises. Mirrors ask.html's JS coverageGroundingFailuresNode branch so a future server-rendered fallback can show the same coverage detail without JavaScript.",
+          "acceptance": [
+            "grounding_failure_message returns \"none\" for 0 and for None",
+            "grounding_failure_message returns \"{count} staged record(s) failed grounding verification and were not promoted.\" with the given count interpolated for any other value, never raising",
+            "Canonical preflight, required CI checks and review must pass at the exact head; no gate may be weakened."
+          ],
+          "allowed_paths": [
+            "knowledge_engine_web/grounding_failure_messages.py",
+            "tests/test_grounding_failure_messages.py"
+          ],
+          "forbidden_paths": [
+            "engineering/**",
+            ".github/**",
+            "pyproject.toml",
+            "poetry.lock",
+            "docs/OWNER_APPROVED_ROADMAP_2026-10-25.md"
+          ],
+          "depends_on": [],
+          "capability_level": 1,
+          "runner_requirements": [
+            "code",
+            "local",
+            "offline"
+          ],
+          "acceptance_examples": [
+            {
+              "call": "grounding_failure_message(0)",
+              "expected": "none",
+              "why": "a zero count means no staged record failed grounding, matching the JS branch's falsy check"
+            },
+            {
+              "call": "grounding_failure_message(None)",
+              "expected": "none",
+              "why": "a coverage panel recorded before grounding_failure_count existed must not crash the lookup"
+            },
+            {
+              "call": "grounding_failure_message(3)",
+              "expected": "3 staged record(s) failed grounding verification and were not promoted.",
+              "why": "a truthy count is interpolated into the fixed sentence exactly as given"
+            },
+            {
+              "call": "grounding_failure_message(1)",
+              "expected": "1 staged record(s) failed grounding verification and were not promoted.",
+              "why": "a count of one still uses the same plural-looking template, matching the JS template literal which does not special-case singular counts"
+            }
+          ]
+        },
+        {
+          "id": "web-provider-coverage-summary",
+          "state": "PLANNED",
+          "objective": "Return a short provider-coverage summary line for a Research Report's progress panel. Given a list of provider status entries and a completeness label, count entries with a truthy \"attempted\" field and entries with a truthy \"outcome\" field that is not the string \"success\", and return \"{attempted} provider(s) attempted; {degraded} degraded; coverage {completeness}\"; a missing, None, or empty completeness value is replaced with \"not recorded\", an empty or None provider-status list yields a count of zero for both, and the function never raises. Mirrors ask.html's JS providerNode branch for a future no-JavaScript fallback.",
+          "acceptance": [
+            "provider_coverage_summary counts entries with a truthy \"attempted\" field as attempted, and entries with a truthy \"outcome\" field not equal to \"success\" as degraded, formatting both counts and the completeness label (defaulting to \"not recorded\" when missing, None, or empty) into the fixed summary line",
+            "an empty or None provider-status list yields zero for both counts, never raising",
+            "Canonical preflight, required CI checks and review must pass at the exact head; no gate may be weakened."
+          ],
+          "allowed_paths": [
+            "knowledge_engine_web/provider_coverage_summaries.py",
+            "tests/test_provider_coverage_summaries.py"
+          ],
+          "forbidden_paths": [
+            "engineering/**",
+            ".github/**",
+            "pyproject.toml",
+            "poetry.lock",
+            "docs/OWNER_APPROVED_ROADMAP_2026-10-25.md"
+          ],
+          "depends_on": [],
+          "capability_level": 1,
+          "runner_requirements": [
+            "code",
+            "local",
+            "offline"
+          ],
+          "acceptance_examples": [
+            {
+              "call": "provider_coverage_summary([], None)",
+              "expected": "0 provider(s) attempted; 0 degraded; coverage not recorded",
+              "why": "an empty or missing provider list and a missing completeness value both fail closed rather than raising"
+            },
+            {
+              "call": "provider_coverage_summary([{\"attempted\": true, \"outcome\": \"success\"}, {\"attempted\": true, \"outcome\": \"timeout\"}, {\"attempted\": false, \"outcome\": null}], \"partial\")",
+              "expected": "2 provider(s) attempted; 1 degraded; coverage partial",
+              "why": "only the entry with a non-success truthy outcome counts as degraded, and the unattempted entry still counts toward neither total"
+            },
+            {
+              "call": "provider_coverage_summary([{\"attempted\": true, \"outcome\": \"success\"}], \"\")",
+              "expected": "1 provider(s) attempted; 0 degraded; coverage not recorded",
+              "why": "an empty-string completeness is replaced with \"not recorded\" just like a missing value, and a success outcome is never counted as degraded"
+            }
+          ]
+        },
+        {
+          "id": "web-evidence-coverage-summary",
+          "state": "PLANNED",
+          "objective": "Return an indexed/newly-acquired evidence coverage summary for a Research Report's progress panel. Given the list of indexed evidence record ids and the list of newly acquired evidence record ids, return \"{indexed_count} indexed before the run; {acquired_count} newly grounded and promoted during the run\" using each list's length; None for either list is treated as an empty list (count zero), and the function never raises. Mirrors ask.html's JS evidenceNode branch for a future no-JavaScript fallback.",
+          "acceptance": [
+            "evidence_coverage_summary returns the lengths of the two given lists formatted into the fixed summary line",
+            "None for either argument is treated as an empty list (count zero), never raising",
+            "Canonical preflight, required CI checks and review must pass at the exact head; no gate may be weakened."
+          ],
+          "allowed_paths": [
+            "knowledge_engine_web/evidence_coverage_summaries.py",
+            "tests/test_evidence_coverage_summaries.py"
+          ],
+          "forbidden_paths": [
+            "engineering/**",
+            ".github/**",
+            "pyproject.toml",
+            "poetry.lock",
+            "docs/OWNER_APPROVED_ROADMAP_2026-10-25.md"
+          ],
+          "depends_on": [],
+          "capability_level": 1,
+          "runner_requirements": [
+            "code",
+            "local",
+            "offline"
+          ],
+          "acceptance_examples": [
+            {
+              "call": "evidence_coverage_summary([\"a\", \"b\"], [\"c\"])",
+              "expected": "2 indexed before the run; 1 newly grounded and promoted during the run",
+              "why": "the two list lengths are interpolated directly into the fixed summary line"
+            },
+            {
+              "call": "evidence_coverage_summary([], [])",
+              "expected": "0 indexed before the run; 0 newly grounded and promoted during the run",
+              "why": "two empty lists are a valid, non-error input and report zero on both sides"
+            },
+            {
+              "call": "evidence_coverage_summary(null, null)",
+              "expected": "0 indexed before the run; 0 newly grounded and promoted during the run",
+              "why": "a progress record without either id list must not crash the summary, matching the JS helper's `|| []` fallback"
+            }
+          ]
         }
       ]
     }
