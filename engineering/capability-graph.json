@@ -381,6 +381,156 @@
               "why": "a negative value is formatted the same as any other sub-1000 value rather than raising or producing a nonsensical seconds label"
             }
           ]
+        },
+        {
+          "id": "web-research-state-message",
+          "state": "PLANNED",
+          "objective": "Return the fixed explanation message for a Research Report's research_state, or None when the state has no mapped explanation. indexed_answer, research_required, researching, partial_answer, researched_answer, insufficient_evidence, provider_degraded and blocked each map to their own fixed message; any other value, including None, the empty string, whitespace, a differently-cased variant, and any unrecognized string, maps to None, and the function never raises. Mirrors ask.html's JS RESEARCH_STATE_MESSAGES object lookup (exact-key match, no normalization) so a future server-rendered fallback can show the same state explanation without JavaScript.",
+          "acceptance": [
+            "research_state_message returns the exact mapped message for each of indexed_answer, research_required, researching, partial_answer, researched_answer, insufficient_evidence, provider_degraded and blocked, matched by exact key with no case-insensitive or whitespace normalization",
+            "research_state_message returns None for None, the empty string, a differently-cased or whitespace-padded variant of a known key, and any other unrecognized value, never raising",
+            "Canonical preflight, required CI checks and review must pass at the exact head; no gate may be weakened."
+          ],
+          "allowed_paths": [
+            "knowledge_engine_web/research_state_messages.py",
+            "tests/test_research_state_messages.py"
+          ],
+          "forbidden_paths": [
+            "engineering/**",
+            ".github/**",
+            "pyproject.toml",
+            "poetry.lock",
+            "docs/OWNER_APPROVED_ROADMAP_2026-10-25.md"
+          ],
+          "depends_on": [],
+          "capability_level": 1,
+          "runner_requirements": [
+            "code",
+            "local",
+            "offline"
+          ],
+          "acceptance_examples": [
+            {
+              "call": "research_state_message(\"blocked\")",
+              "expected": "A required retrieval, grounded-completion, or release gate blocked this research run.",
+              "why": "the blocked state's explanation discloses that a required gate stopped the run, matching the synchronous /ask template's existing per-state messaging"
+            },
+            {
+              "call": "research_state_message(None)",
+              "expected": null,
+              "why": "a job record without a research_state must not crash the lookup and has no explanation to show"
+            },
+            {
+              "call": "research_state_message(\"RESEARCHED_ANSWER\")",
+              "expected": null,
+              "why": "the JS lookup is an exact object-key match with no case normalization, so a differently-cased value is treated as unmapped rather than guessed"
+            },
+            {
+              "call": "research_state_message(\"totally_unknown_state\")",
+              "expected": null,
+              "why": "a future or unexpected research_state value must fail closed to no explanation rather than raise"
+            }
+          ]
+        },
+        {
+          "id": "web-research-display-text",
+          "state": "PLANNED",
+          "objective": "Return a value converted to text, or a fallback when the value is missing. None and the empty string map to the given fallback (default \"not available\"); any other value, including 0, False, and a whitespace-only string, maps to str(value) unchanged by trimming or case. Mirrors ask.html's JS text() helper's default-fallback field rendering so a future server-rendered fallback can show the same placeholder text without JavaScript.",
+          "acceptance": [
+            "display_text returns the given fallback (default \"not available\") for None and the empty string, and str(value) for every other value including 0, False and a whitespace-only string, never raising",
+            "the fallback argument is customizable and defaults to \"not available\" when omitted",
+            "Canonical preflight, required CI checks and review must pass at the exact head; no gate may be weakened."
+          ],
+          "allowed_paths": [
+            "knowledge_engine_web/display_text.py",
+            "tests/test_display_text.py"
+          ],
+          "forbidden_paths": [
+            "engineering/**",
+            ".github/**",
+            "pyproject.toml",
+            "poetry.lock",
+            "docs/OWNER_APPROVED_ROADMAP_2026-10-25.md"
+          ],
+          "depends_on": [],
+          "capability_level": 1,
+          "runner_requirements": [
+            "code",
+            "local",
+            "offline"
+          ],
+          "acceptance_examples": [
+            {
+              "call": "display_text(None)",
+              "expected": "not available",
+              "why": "mirrors the JS text() helper's default fallback for a missing field"
+            },
+            {
+              "call": "display_text(\"\")",
+              "expected": "not available",
+              "why": "an empty string is treated the same as a missing value, matching the JS strict-equality check against the empty string"
+            },
+            {
+              "call": "display_text(0)",
+              "expected": "0",
+              "why": "the JS helper only special-cases null, undefined and the empty string, so a falsy but present value like 0 is stringified rather than replaced by the fallback"
+            },
+            {
+              "call": "display_text(None, \"none reported\")",
+              "expected": "none reported",
+              "why": "renderCoveragePanel passes a custom fallback like \"none reported\" for several coverage fields instead of the default"
+            }
+          ]
+        },
+        {
+          "id": "web-coverage-budget-message",
+          "state": "PLANNED",
+          "objective": "Return an acquisition-budget status message for a Research Report's coverage panel. A truthy skipped_budget_count maps to \"{count} candidate(s) skipped because the acquisition budget was exhausted.\"; else a truthy acquisition_plan_skipped_reason maps to \"acquisition plan not attempted -- {reason}\"; else a truthy acquisition_plan_error maps to \"acquisition plan failed -- {error}\"; else (0, None, or empty-string inputs) it is \"no acquisition budget exhaustion reported\". Mirrors ask.html's JS coverage-budget branch for a no-JavaScript fallback.",
+          "acceptance": [
+            "coverage_budget_message returns the acquisition-budget-skipped message with the skipped_budget_count interpolated when skipped_budget_count is truthy, regardless of the other two arguments",
+            "when skipped_budget_count is falsy, coverage_budget_message returns the acquisition_plan_skipped_reason message if that argument is truthy, else the acquisition_plan_error message if that argument is truthy, else the fixed \"no acquisition budget exhaustion reported\" message, never raising",
+            "Canonical preflight, required CI checks and review must pass at the exact head; no gate may be weakened."
+          ],
+          "allowed_paths": [
+            "knowledge_engine_web/coverage_budget_messages.py",
+            "tests/test_coverage_budget_messages.py"
+          ],
+          "forbidden_paths": [
+            "engineering/**",
+            ".github/**",
+            "pyproject.toml",
+            "poetry.lock",
+            "docs/OWNER_APPROVED_ROADMAP_2026-10-25.md"
+          ],
+          "depends_on": [],
+          "capability_level": 1,
+          "runner_requirements": [
+            "code",
+            "local",
+            "offline"
+          ],
+          "acceptance_examples": [
+            {
+              "call": "coverage_budget_message(3, null, null)",
+              "expected": "3 candidate(s) skipped because the acquisition budget was exhausted.",
+              "why": "a truthy skipped_budget_count takes priority over the other two fields, matching the JS branch order"
+            },
+            {
+              "call": "coverage_budget_message(0, \"no discovery leads\", null)",
+              "expected": "acquisition plan not attempted -- no discovery leads",
+              "why": "a skipped_budget_count of 0 is falsy, so the next branch (the skipped-reason) is used instead"
+            },
+            {
+              "call": "coverage_budget_message(null, null, \"acquisition CLI timed out\")",
+              "expected": "acquisition plan failed -- acquisition CLI timed out",
+              "why": "when neither the budget count nor the skipped reason is present, a truthy acquisition_plan_error is shown"
+            },
+            {
+              "call": "coverage_budget_message(null, null, null)",
+              "expected": "no acquisition budget exhaustion reported",
+              "why": "when nothing is reported, the panel discloses that explicitly rather than showing a blank field"
+            }
+          ]
         }
       ]
     }
