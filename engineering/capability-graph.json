@@ -385,7 +385,8 @@
         },
         {
           "id": "web-research-state-message",
-          "state": "PLANNED",
+          "state": "VERIFIED_COMPLETE",
+          "verification": ["https://github.com/jweter/knowledge-engine-web/pull/280 merged (capable-builder pull request)"],
           "objective": "Return the fixed explanation message for a Research Report's research_state, or None when the state has no mapped explanation. indexed_answer, research_required, researching, partial_answer, researched_answer, insufficient_evidence, provider_degraded and blocked each map to their own fixed message; any other value, including None, the empty string, whitespace, a differently-cased variant, and any unrecognized string, maps to None, and the function never raises. Mirrors ask.html's JS RESEARCH_STATE_MESSAGES object lookup (exact-key match, no normalization) so a future server-rendered fallback can show the same state explanation without JavaScript.",
           "acceptance": [
             "research_state_message returns the exact mapped message for each of indexed_answer, research_required, researching, partial_answer, researched_answer, insufficient_evidence, provider_degraded and blocked, matched by exact key with no case-insensitive or whitespace normalization",
