@@ -303,7 +303,8 @@
         },
         {
           "id": "web-research-state-badge-ui-acceptance",
-          "state": "PLANNED",
+          "state": "VERIFIED_COMPLETE",
+          "verification": ["https://github.com/jweter/knowledge-engine-web/pull/276 merged (capable-builder pull request)"],
           "objective": "Add a product-native browser acceptance test proving a visitor actually sees the mapped research-state badge and evidence-source label, not just that the underlying JSON payload contains them. Drive a real /ask submission through to a terminal async research session (reusing the repository's existing browser end-to-end test fixtures/fake Core CLI pattern) and assert the rendered DOM shows the expected badge text and its css_class, and the expected evidence-source label text, for the session's actual research_state/evidence_source. This slice adds tests only; it does not change production behavior.",
           "acceptance": [
             "a browser end-to-end test (using this repository's existing e2e fixture pattern) submits a question, polls the async session to a terminal state, and asserts the rendered page shows the correct research_state_badge label text and that the badge element carries the expected css_class",
