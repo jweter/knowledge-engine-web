@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "repository": "jweter/knowledge-engine-web",
+  "open_pull_requests": [
+    {
+      "number": 287,
+      "draft": false,
+      "head": "dependabot/docker/ollama/ollama-0.40.22",
+      "base": "main"
+    },
+    {
+      "number": 288,
+      "draft": false,
+      "head": "dependabot/pip/python-runtime-a8a1753d46",
+      "base": "main"
+    },
+    {
+      "number": 289,
+      "draft": false,
+      "head": "dependabot/pip/python-development-fa890eab8e",
+      "base": "main"
+    }
+  ],
+  "open_issue_numbers": [
+    93,
+    107,
+    140,
+    160,
+    220,
+    222
+  ],
+  "product_reality": {
+    "monster_79_rendered_report_acceptance": "PENDING"
+  },
+  "readiness_dimensions": {
+    "implementation": "UNKNOWN",
+    "automated_verification": "UNKNOWN",
+    "integration": "UNKNOWN",
+    "product_reality": "UNKNOWN",
+    "documentation": "UNKNOWN",
+    "security_and_policy": "UNKNOWN"
+  },
+  "rule": "Generated from live GitHub state and committed Product Reality evidence; UNKNOWN is intentional when evidence is insufficient."
+}
