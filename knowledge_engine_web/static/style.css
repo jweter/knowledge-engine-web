@@ -922,3 +922,8 @@ th {
 .evidence-result dd {
   margin: 0;
 }
+
+.research-report-directness { display: inline-block; margin: 0 0.5rem 0.25rem 0; padding: 0.1rem 0.5rem; border: 2px solid var(--border); border-radius: 4px; font-size: 0.8rem; font-weight: 700; }
+.research-report-directness.directness-direct { border-style: solid; border-color: var(--accent); }
+.research-report-directness:not(.directness-direct) { border-style: dashed; }
+.research-report-key-limitations { margin: 1rem 0; }

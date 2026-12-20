@@ -66,10 +66,32 @@
     parent.appendChild(list);
   };
 
+  const directnessBadge = (parent, value) => {
+    const label = text(value, "directness not reported");
+    const slug = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const badge = element("span", `research-report-directness directness-${slug || "unreported"}`);
+    badge.textContent = `Evidence: ${label}`;
+    parent.appendChild(badge);
+    return badge;
+  };
+
+  const countText = (values) => (Array.isArray(values) ? values.length : 0);
+
   const renderConclusionRow = (tbody, row) => {
     const tr = document.createElement("tr");
     appendText(tr, "td", row.question_dimension, "research-report-dimension");
-    appendText(tr, "td", row.conclusion);
+    const conclusionCell = document.createElement("td");
+    conclusionCell.appendChild(document.createTextNode(text(row.conclusion)));
+    const evidenceLine = element("div", "research-report-evidence-line");
+    directnessBadge(evidenceLine, row.directness);
+    appendText(
+      evidenceLine,
+      "span",
+      `${countText(row.supporting_evidence_ids)} supporting / ${countText(row.contradicting_or_null_evidence_ids)} null or contradicting`,
+      "disclaimer"
+    );
+    conclusionCell.appendChild(evidenceLine);
+    tr.appendChild(conclusionCell);
 
     const certaintyCell = document.createElement("td");
     const certainty = element("strong");
@@ -103,7 +125,7 @@
   const renderEvidenceRelationship = (parent, row, evidenceLinksResolvable) => {
     const section = element("section", "research-report-evidence-relationship");
     appendText(section, "h5", row.question_dimension || "Unspecified question dimension");
-    appendText(section, "p", `Directness: ${text(row.directness)}`, "trust-label computed");
+    directnessBadge(section, row.directness);
 
     appendText(section, "h6", "Supporting evidence IDs");
     appendEvidenceLinks(
@@ -169,6 +191,38 @@
     });
     table.appendChild(tbody);
     parent.appendChild(table);
+  };
+
+  const renderKeyLimitations = (block, report) => {
+    const missing = Array.isArray(report.missing_evidence)
+      ? report.missing_evidence.filter((item) => item !== null && item !== undefined && item !== "")
+      : [];
+    const degraded = Array.isArray(report.degraded_providers)
+      ? report.degraded_providers.filter((item) => item !== null && item !== undefined && item !== "")
+      : [];
+    const section = element("section", "research-report-key-limitations");
+    section.setAttribute("aria-label", "Key limitations");
+    appendText(section, "h4", "Key limitations and missing evidence");
+    if (missing.length > 0) {
+      appendList(section, missing, "", "research-report-missing-evidence-list trust-warning is-critical");
+    } else {
+      appendText(section, "p", "The report did not list any missing-evidence items.", "disclaimer");
+    }
+    if (degraded.length > 0) {
+      appendText(
+        section,
+        "p",
+        `Degraded providers may limit coverage: ${degraded.join(", ")}. Coverage completeness: ${text(report.provider_coverage_completeness)}.`,
+        "trust-warning is-critical research-report-degradation-notice"
+      );
+    }
+    appendText(
+      section,
+      "p",
+      "Open Evidence and methodology below for supporting and null/contradictory evidence, provenance, and provider detail.",
+      "disclaimer"
+    );
+    block.appendChild(section);
   };
 
   const renderLayer2 = (block, report, evidenceLinksResolvable) => {
@@ -290,6 +344,7 @@
       );
     }
 
+    renderKeyLimitations(block, report);
     renderLayer2(block, report, evidenceLinksResolvable);
     resultNode.prepend(block);
   };

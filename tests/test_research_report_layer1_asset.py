@@ -122,3 +122,20 @@ def test_layer1_hydration_retries_transient_or_stale_fetches() -> None:
     assert "shouldRetry = true" in script
     assert "window.setTimeout" in script
     assert "attempt + 1" in script
+
+
+def test_layer1_shows_key_limitations_and_directness_without_opening_layer2() -> None:
+    script = LAYER1_SCRIPT.read_text(encoding="utf-8")
+
+    assert "renderKeyLimitations(block, report)" in script
+    assert script.index("renderKeyLimitations(block, report)") < script.index(
+        "renderLayer2(block, report, evidenceLinksResolvable);\n    resultNode"
+    )
+    assert "Key limitations and missing evidence" in script
+    assert "report.missing_evidence" in script
+    assert "report.degraded_providers" in script
+    assert "research-report-degradation-notice" in script
+    assert "directnessBadge(evidenceLine, row.directness)" in script
+    assert "directnessBadge(section, row.directness)" in script
+    assert "null or contradicting" in script
+    assert "innerHTML" not in script
