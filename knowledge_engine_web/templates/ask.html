@@ -69,10 +69,10 @@
   {% endif %}
   {% else %}
   {% if research_job_session_id %}
-  <p>Indexed evidence is thin; Research mode is continuing the bounded literature search for this question.</p>
+  <p>Indexed evidence was thin when this research session began.</p>
   <p class="disclaimer">
     An indexed-corpus miss is not the final scientific conclusion. Only validated Evidence Records
-    can enter the researched answer, and the final result will update below when verification closes.
+    can enter the researched answer. The session below reports its latest status and available result.
   </p>
   {% else %}
   <p>I could not find evidence in the indexed corpus that directly answers &ldquo;{{ question }}&rdquo;.</p>
@@ -86,12 +86,12 @@
 
 {% if research_job_session_id %}
 <section class="ask-result-card ask-synthesis" id="async-research-session" data-session-id="{{ research_job_session_id }}">
-  <p class="trust-label computed">Research session running</p>
+  <p class="trust-label computed">Research session</p>
   <h3>Research Copilot</h3>
   <p class="disclaimer">
-    This page returned without waiting for the full research loop. It is polling the durable session
-    while indexed retrieval, scholarly discovery, acquisition, grounded extraction, re-retrieval,
-    synthesis, and verification proceed under the configured budgets.
+    This page shows the durable session's progress and available result. The bounded workflow can
+    include indexed retrieval, scholarly discovery, acquisition, grounded extraction, re-retrieval,
+    synthesis, and verification.
   </p>
   <p><strong>Session:</strong> <code>{{ research_job_session_id }}</code></p>
   <p id="async-research-progress" role="status" aria-live="polite">Starting bounded research...</p>
@@ -630,12 +630,20 @@
       wrap.hidden = false;
     };
 
-    const renderStageHistory = (history) => {
+    const clearActiveStage = () => {
+      if (!stageHistoryNode) return;
+      stageHistoryNode.querySelectorAll('[aria-current="step"]').forEach((item) => {
+        item.removeAttribute("aria-current");
+      });
+    };
+
+    const renderStageHistory = (history, active) => {
+      clearActiveStage();
       if (!stageHistoryWrap || !stageHistoryNode || !history || history.length === 0) return;
       stageHistoryNode.replaceChildren();
       history.forEach((entry, index) => {
         const item = document.createElement("li");
-        if (index === history.length - 1) {
+        if (active && index === history.length - 1) {
           item.setAttribute("aria-current", "step");
         }
         const label = entry && entry.label ? entry.label : "unknown stage";
@@ -878,19 +886,10 @@
         const data = await response.json();
         const created = Date.parse(data.created_at);
         const elapsed = Number.isNaN(created) ? null : Math.max(0, Date.now() - created);
-        if (progressNode) {
-          if (data.job_status === "queued") {
-            progressNode.textContent = `Queued for bounded research${elapsed === null ? "" : ` — ${milliseconds(elapsed)} elapsed`}.`;
-          } else if (data.current_stage && data.current_stage.label) {
-            progressNode.textContent = `Now: ${data.current_stage.label}. Research continues${elapsed === null ? "" : ` — ${milliseconds(elapsed)} elapsed`}.`;
-            renderStageHistory(data.current_stage.history);
-          } else if (data.last_completed_stage) {
-            progressNode.textContent = `Last completed: ${data.last_completed_stage}. Research continues${elapsed === null ? "" : ` — ${milliseconds(elapsed)} elapsed`}.`;
-          } else {
-            progressNode.textContent = `Research session is running${elapsed === null ? "" : ` — ${milliseconds(elapsed)} elapsed`}.`;
-          }
-        }
+        const active = !data.interrupted && !data.terminal && data.job_status !== "queued";
+        renderStageHistory(data.current_stage ? data.current_stage.history : null, active);
         if (data.interrupted) {
+          if (progressNode) progressNode.textContent = "Research session interrupted.";
           if (errorNode) {
             errorNode.textContent = data.visitor_error || "The research worker was interrupted.";
             errorNode.hidden = false;
@@ -902,17 +901,32 @@
             if (progressNode) progressNode.textContent = "Bounded research completed.";
             renderResult(data.result);
             loadMobileReview(sessionId);
-          } else if (errorNode) {
-            errorNode.textContent = data.visitor_error || "Research mode did not complete this session.";
-            errorNode.hidden = false;
+          } else {
+            if (progressNode) progressNode.textContent = "Research session ended without a displayable result.";
+            if (errorNode) {
+              errorNode.textContent = data.visitor_error || "Research mode did not complete this session.";
+              errorNode.hidden = false;
+            }
           }
           return;
+        }
+        if (progressNode) {
+          if (data.job_status === "queued") {
+            progressNode.textContent = `Queued for bounded research${elapsed === null ? "" : ` — ${milliseconds(elapsed)} elapsed`}.`;
+          } else if (data.current_stage && data.current_stage.label) {
+            progressNode.textContent = `Now: ${data.current_stage.label}. Research continues${elapsed === null ? "" : ` — ${milliseconds(elapsed)} elapsed`}.`;
+          } else if (data.last_completed_stage) {
+            progressNode.textContent = `Last completed: ${data.last_completed_stage}. Research continues${elapsed === null ? "" : ` — ${milliseconds(elapsed)} elapsed`}.`;
+          } else {
+            progressNode.textContent = `Research session is running${elapsed === null ? "" : ` — ${milliseconds(elapsed)} elapsed`}.`;
+          }
         }
         delayMs = Math.min(5000, Math.round(delayMs * 1.35));
         window.setTimeout(poll, delayMs);
       } catch (_error) {
+        clearActiveStage();
         if (progressNode) {
-          progressNode.textContent = "The session is still pending; the progress endpoint is temporarily unavailable. Retrying...";
+          progressNode.textContent = "Research status is temporarily unavailable. Retrying...";
         }
         delayMs = Math.min(5000, Math.round(delayMs * 1.5));
         window.setTimeout(poll, delayMs);
