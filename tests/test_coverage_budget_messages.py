@@ -66,3 +66,11 @@ def test_string_zero_is_truthy_like_javascript() -> None:
     assert coverage_budget_message("0", None, None) == (
         "0 candidate(s) skipped because the acquisition budget was exhausted."
     )
+
+
+def test_structured_errors_do_not_fall_through_to_no_exhaustion() -> None:
+    assert coverage_budget_message(0, None, {}) == "acquisition plan failed -- [object Object]"
+    assert coverage_budget_message(0, [], "later") == "acquisition plan not attempted -- "
+    assert coverage_budget_message(0, None, ["timeout", None, False]) == (
+        "acquisition plan failed -- timeout,,false"
+    )
