@@ -69,7 +69,7 @@ def test_async_ask_submits_a_job_when_only_online_evidence_is_available(
 
     assert response.status_code == 200
     assert len(submitted) == 1
-    assert "Research session running" in response.text
+    assert 'id="async-research-session" data-session-id="' in response.text
     assert "Broader Research is unavailable" not in response.text
 
 
@@ -127,7 +127,7 @@ def test_async_ask_returns_immediately_with_pollable_session(
     )
 
     assert response.status_code == 200
-    assert "Research session running" in response.text
+    assert 'id="async-research-session" data-session-id="' in response.text
     match = re.search(r'data-session-id="([^"]+)"', response.text)
     assert match is not None
     session_id = match.group(1)
@@ -319,7 +319,7 @@ def test_refreshing_known_async_session_does_not_start_a_second_job(
 
     assert response.status_code == 200
     assert session_id in response.text
-    assert "Research session running" in response.text
+    assert f'id="async-research-session" data-session-id="{session_id}"' in response.text
 
 
 def _complete_job_with_evidence(session_db: Path, session_id: str, question: str) -> None:
