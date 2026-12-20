@@ -174,7 +174,7 @@ def test_ask_falls_back_to_real_online_evidence_and_cleans_up_temp_data(
     # The genuine, unmocked local-capability check: no model is configured, so the
     # complete local-corpus/Ollama path is unavailable, yet Research still starts
     # because online evidence widens availability.
-    assert "Research session running" in submitted.text
+    assert 'id="async-research-session" data-session-id="' in submitted.text
     assert "Broader Research is unavailable" not in submitted.text
     match = re.search(r'data-session-id="([^"]+)"', submitted.text)
     assert match is not None

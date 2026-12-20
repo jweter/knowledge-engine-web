@@ -203,12 +203,15 @@ def test_ask_template_renders_the_in_flight_stage_history() -> None:
     assert '<ol id="async-research-stage-history"></ol>' in template
     assert 'id="async-research-stage-history-wrap" hidden' in template
 
-    assert "const renderStageHistory = (history) => {" in template
-    assert "renderStageHistory(data.current_stage.history);" in template
+    assert "const renderStageHistory = (history, active) => {" in template
+    assert (
+        "renderStageHistory(data.current_stage ? data.current_stage.history : null, active);"
+        in template
+    )
 
     # Built with safe DOM APIs only, like every other list this page renders
     # from server data -- never raw markup from the polled JSON.
-    render_fn_start = template.index("const renderStageHistory = (history) => {")
+    render_fn_start = template.index("const renderStageHistory = (history, active) => {")
     render_fn_end = template.index("const renderCitations = (citations) => {")
     render_fn = template[render_fn_start:render_fn_end]
     assert "innerHTML" not in render_fn

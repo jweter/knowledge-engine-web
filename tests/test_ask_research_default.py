@@ -44,7 +44,7 @@ def test_plain_ask_starts_bounded_research_by_default(
     # can join the generic request log with this durable session.
     assert calls[0]["request_id"] == "caller-supplied-ask-request-id"
     assert "Research is on by default." in response.text
-    assert "Research session running" in response.text
+    assert 'id="async-research-session" data-session-id="' in response.text
     assert "Fast indexed search only" in response.text
 
 
@@ -62,7 +62,7 @@ def test_quick_mode_explicitly_skips_broader_research(
 
     assert response.status_code == 200
     assert calls == []
-    assert "Research session running" not in response.text
+    assert 'id="async-research-session" data-session-id="' not in response.text
     assert 'name="quick" value="1" checked' in response.text
 
 
@@ -80,7 +80,7 @@ def test_legacy_explicit_synthesize_false_remains_retrieval_only(
 
     assert response.status_code == 200
     assert calls == []
-    assert "Research session running" not in response.text
+    assert 'id="async-research-session" data-session-id="' not in response.text
 
 
 def test_plain_ask_falls_back_honestly_when_research_is_unavailable(
