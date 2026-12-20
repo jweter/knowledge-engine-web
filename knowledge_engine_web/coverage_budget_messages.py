@@ -24,11 +24,15 @@ def _reported(value: Any) -> bool:
     """JavaScript truthiness for JSON-shaped values (NaN is falsy, as in JS)."""
     if isinstance(value, float) and math.isnan(value):
         return False
-    return bool(value)
+    return isinstance(value, (list, dict)) or bool(value)
 
 
 def _text(value: Any) -> str:
     """Render a value the way a JS template literal would for JSON scalars."""
+    if isinstance(value, dict):
+        return "[object Object]"
+    if isinstance(value, list):
+        return ",".join("" if item is None else _text(item) for item in value)
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, float) and value.is_integer():
