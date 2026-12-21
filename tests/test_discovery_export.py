@@ -11,7 +11,7 @@ same result.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from knowledge_engine_web.discovery_export import (
     DiscoveryExportView,
@@ -169,9 +169,7 @@ def test_markdown_export_carries_retraction_and_disagreement_state() -> None:
 
 def test_markdown_export_discloses_missing_disagreement_data_like_the_page_does() -> None:
     result = _degraded_result()
-    result_without_disagreements = type(result)(
-        **{**result.__dict__, "provider_disagreements": None}
-    )
+    result_without_disagreements = replace(result, provider_disagreements=None)
 
     view = _build_view(result_without_disagreements)
     markdown_text = render_discovery_export_markdown(view)
@@ -181,7 +179,7 @@ def test_markdown_export_discloses_missing_disagreement_data_like_the_page_does(
 
 def test_markdown_export_discloses_missing_run_timestamp() -> None:
     result = _degraded_result()
-    result_without_timestamp = type(result)(**{**result.__dict__, "search_run_created_at": None})
+    result_without_timestamp = replace(result, search_run_created_at=None)
 
     markdown_text = render_discovery_export_markdown(_build_view(result_without_timestamp))
 

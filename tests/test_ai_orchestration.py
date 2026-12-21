@@ -113,10 +113,9 @@ def test_hosted_core_cli_preflight_fails_closed_when_command_surface_is_incomple
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     settings = _ready_settings(tmp_path)
-    settings = Settings(
-        _env_file=None,
-        **(settings.model_dump() | {"core_cli_command_preflight": True}),
-    )
+    overrides = settings.model_dump()
+    overrides.update({"core_cli_command_preflight": True})
+    settings = Settings(_env_file=None, **overrides)
     monkeypatch.setattr(ai_orchestration, "_core_cli_has_required_commands", lambda value: False)
 
     capability = evaluate_ai_capability(settings)
@@ -141,17 +140,15 @@ def test_persistent_session_storage_accepts_a_database_inside_the_mount(
     persistent_root = tmp_path / "persistent"
     persistent_root.mkdir()
     settings = _ready_settings(tmp_path)
-    settings = Settings(
-        _env_file=None,
-        **(
-            settings.model_dump()
-            | {
-                "session_db_path": str(persistent_root / "research_sessions.sqlite3"),
-                "session_storage_mode": "persistent",
-                "session_persistent_root": str(persistent_root),
-            }
-        ),
+    overrides = settings.model_dump()
+    overrides.update(
+        {
+            "session_db_path": str(persistent_root / "research_sessions.sqlite3"),
+            "session_storage_mode": "persistent",
+            "session_persistent_root": str(persistent_root),
+        }
     )
+    settings = Settings(_env_file=None, **overrides)
 
     capability = evaluate_ai_capability(settings)
 
@@ -164,16 +161,9 @@ def test_persistent_session_storage_requires_a_configured_root(
     tmp_path: Path, root_value: str | None
 ) -> None:
     settings = _ready_settings(tmp_path)
-    settings = Settings(
-        _env_file=None,
-        **(
-            settings.model_dump()
-            | {
-                "session_storage_mode": "persistent",
-                "session_persistent_root": root_value,
-            }
-        ),
-    )
+    overrides = settings.model_dump()
+    overrides.update({"session_storage_mode": "persistent", "session_persistent_root": root_value})
+    settings = Settings(_env_file=None, **overrides)
 
     capability = evaluate_ai_capability(settings)
 
@@ -187,16 +177,11 @@ def test_persistent_session_storage_rejects_a_database_outside_the_mount(
     persistent_root = tmp_path / "persistent"
     persistent_root.mkdir()
     settings = _ready_settings(tmp_path)
-    settings = Settings(
-        _env_file=None,
-        **(
-            settings.model_dump()
-            | {
-                "session_storage_mode": "persistent",
-                "session_persistent_root": str(persistent_root),
-            }
-        ),
+    overrides = settings.model_dump()
+    overrides.update(
+        {"session_storage_mode": "persistent", "session_persistent_root": str(persistent_root)}
     )
+    settings = Settings(_env_file=None, **overrides)
 
     capability = evaluate_ai_capability(settings)
 
@@ -216,17 +201,15 @@ def test_persistent_session_storage_rejects_relative_paths(
 ) -> None:
     root_value = persistent_root or str(tmp_path)
     settings = _ready_settings(tmp_path)
-    settings = Settings(
-        _env_file=None,
-        **(
-            settings.model_dump()
-            | {
-                "session_db_path": database_path,
-                "session_storage_mode": "persistent",
-                "session_persistent_root": root_value,
-            }
-        ),
+    overrides = settings.model_dump()
+    overrides.update(
+        {
+            "session_db_path": database_path,
+            "session_storage_mode": "persistent",
+            "session_persistent_root": root_value,
+        }
     )
+    settings = Settings(_env_file=None, **overrides)
 
     capability = evaluate_ai_capability(settings)
 
@@ -246,17 +229,15 @@ def test_persistent_session_storage_rejects_a_symlink_escape(tmp_path: Path) -> 
         pytest.skip(f"This environment cannot create directory symlinks: {exc}")
 
     settings = _ready_settings(tmp_path)
-    settings = Settings(
-        _env_file=None,
-        **(
-            settings.model_dump()
-            | {
-                "session_db_path": str(link / "research_sessions.sqlite3"),
-                "session_storage_mode": "persistent",
-                "session_persistent_root": str(persistent_root),
-            }
-        ),
+    overrides = settings.model_dump()
+    overrides.update(
+        {
+            "session_db_path": str(link / "research_sessions.sqlite3"),
+            "session_storage_mode": "persistent",
+            "session_persistent_root": str(persistent_root),
+        }
     )
+    settings = Settings(_env_file=None, **overrides)
 
     capability = evaluate_ai_capability(settings)
 
@@ -363,10 +344,9 @@ def test_guarded_orchestration_passes_deadline_and_attaches_ai_owned_state(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     settings = _ready_settings(tmp_path)
-    settings = Settings(
-        _env_file=None,
-        **(settings.model_dump() | {"ai_request_timeout_seconds": 42.0}),
-    )
+    overrides = settings.model_dump()
+    overrides.update({"ai_request_timeout_seconds": 42.0})
+    settings = Settings(_env_file=None, **overrides)
     captured: dict[str, object] = {}
     expected = SimpleNamespace(session_id="session-123", narrative="arbitrary prose")
     expected_state = ResearchStateResult(
