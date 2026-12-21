@@ -42,8 +42,14 @@ _MESSAGES_BY_RESEARCH_STATE = {
 }
 
 
-def research_state_message(research_state: str | None) -> str | None:
-    """Return the fixed explanation for `research_state`, or `None` if unmapped.
+def research_state_message(
+    research_state: str | None, *, evidence_source: str | None = "local_corpus"
+) -> str | None:
+    """Return the explanation for `research_state`, or `None` if unmapped.
+
+    Legacy callers omit `evidence_source` for the local-corpus path; callers
+    projecting a durable result must pass its actual source (including None
+    when absent) so partial results never assert unsupported provenance.
 
     Matching is an exact key match with no case or whitespace
     normalization. `None`, the empty string, a differently-cased or
@@ -53,6 +59,18 @@ def research_state_message(research_state: str | None) -> str | None:
 
     if not isinstance(research_state, str):
         return None
+    if research_state == "partial_answer":
+        if evidence_source == "online_evidence_only":
+            return (
+                "This is a partial result from content-checked online evidence, not a "
+                "synthesized answer from the local indexed corpus. See the cited sources "
+                "and coverage limitations in the Research Report."
+            )
+        if evidence_source != "local_corpus":
+            return (
+                "This is a partial research result. The evidence source is unknown; consult "
+                "the available provenance and limitations."
+            )
     return _MESSAGES_BY_RESEARCH_STATE.get(research_state)
 
 

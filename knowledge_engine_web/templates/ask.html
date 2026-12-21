@@ -767,7 +767,17 @@
       if (evidenceSourceNode) evidenceSourceNode.textContent = text(result.evidence_source_label);
       if (stateReasonNode) stateReasonNode.textContent = text(result.research_state_reason);
       if (stateExplanationNode) {
-        const message = RESEARCH_STATE_MESSAGES[result.research_state];
+        let message = RESEARCH_STATE_MESSAGES[result.research_state];
+        if (result.research_state === "partial_answer") {
+          if (isOnlineOnly) {
+            message = "This is a partial result from content-checked online evidence, not a synthesized " +
+              "answer from the local indexed corpus. See the cited sources and coverage " +
+              "limitations in the Research Report.";
+          } else if (result.evidence_source !== "local_corpus") {
+            message = "This is a partial research result. The evidence source is unknown; consult the " +
+              "available provenance and limitations.";
+          }
+        }
         if (message) {
           stateExplanationNode.textContent = message;
           stateExplanationNode.hidden = false;

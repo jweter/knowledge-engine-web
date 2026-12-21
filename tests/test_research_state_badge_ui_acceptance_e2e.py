@@ -161,3 +161,8 @@ def test_visitor_sees_mapped_research_state_badge_and_evidence_source_label(
 
     evidence_source = page.locator("#async-research-evidence-source")
     assert evidence_source.inner_text() == "Online evidence only (no local corpus)"
+    assert page.locator("#async-research-state-explanation").inner_text() == (
+        "This is a partial result from content-checked online evidence, not a synthesized "
+        "answer from the local indexed corpus. See the cited sources and coverage "
+        "limitations in the Research Report."
+    )

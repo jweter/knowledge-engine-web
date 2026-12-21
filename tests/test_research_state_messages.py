@@ -80,3 +80,33 @@ def test_differently_cased_or_padded_known_key_maps_to_none(research_state: str)
 
 def test_unrecognized_string_maps_to_none_without_raising() -> None:
     assert research_state_message("totally_unknown_state") is None
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        (
+            "online_evidence_only",
+            "This is a partial result from content-checked online evidence, not a synthesized "
+            "answer from the local indexed corpus. See the cited sources and coverage "
+            "limitations in the Research Report.",
+        ),
+        (
+            "local_corpus",
+            "This is a grounded partial answer from indexed evidence. Additional discovered "
+            "leads did not become the evidence used for this answer.",
+        ),
+        (
+            None,
+            "This is a partial research result. The evidence source is unknown; consult the "
+            "available provenance and limitations.",
+        ),
+        (
+            "future_source",
+            "This is a partial research result. The evidence source is unknown; consult the "
+            "available provenance and limitations.",
+        ),
+    ],
+)
+def test_partial_message_respects_source(source: str | None, expected: str) -> None:
+    assert research_state_message("partial_answer", evidence_source=source) == expected
