@@ -39,3 +39,10 @@ def test_large_value_formats_without_scientific_notation() -> None:
 def test_function_never_raises_for_any_int_input() -> None:
     for value in (-(10**9), -1, 0, 1, 999, 1000, 1001, 10**9):
         format_research_latency_ms(value)
+
+
+def test_large_duration_rounds_without_decimal_context_overflow() -> None:
+    base = 10**32
+    for offset, suffix in ((49, ".0s"), (50, ".1s"), (950, None)):
+        expected = str(base) + suffix if suffix else str(base + 1) + ".0s"
+        assert format_research_latency_ms(base * 1000 + offset) == expected
