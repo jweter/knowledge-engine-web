@@ -94,17 +94,15 @@ def test_general_question_ai_capability_rejects_invalid_persistent_discovery_led
     persistent_root.mkdir()
     outside_ledger = tmp_path / "outside" / "federated-runs"
     outside_ledger.parent.mkdir()
-    settings = Settings(
-        _env_file=None,
-        **(
-            settings.model_dump()
-            | {
-                "discovery_ledger_storage_mode": "persistent",
-                "discovery_ledger_persistent_root": str(persistent_root),
-                "federated_discovery_ledger_root": str(outside_ledger),
-            }
-        ),
+    overrides = settings.model_dump()
+    overrides.update(
+        {
+            "discovery_ledger_storage_mode": "persistent",
+            "discovery_ledger_persistent_root": str(persistent_root),
+            "federated_discovery_ledger_root": str(outside_ledger),
+        }
     )
+    settings = Settings(_env_file=None, **overrides)
 
     capability = ai_orchestration.evaluate_ai_capability(settings)
 

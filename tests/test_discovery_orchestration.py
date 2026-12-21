@@ -90,17 +90,15 @@ def test_run_discovery_wires_current_settings(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     settings = _ready_settings(tmp_path)
-    settings = Settings(
-        _env_file=None,
-        **(
-            settings.model_dump()
-            | {
-                "federated_openalex_api_key": "openalex-key",
-                "federated_semantic_scholar_api_key": "s2-key",
-                "discovery_request_timeout_seconds": 42.0,
-            }
-        ),
+    overrides = settings.model_dump()
+    overrides.update(
+        {
+            "federated_openalex_api_key": "openalex-key",
+            "federated_semantic_scholar_api_key": "s2-key",
+            "discovery_request_timeout_seconds": 42.0,
+        }
     )
+    settings = Settings(_env_file=None, **overrides)
     expected = SimpleNamespace(search_run_id="run-123")
     captured: dict[str, object] = {}
 
@@ -145,11 +143,16 @@ def test_run_discovery_forwards_research_question_id(
 
 
 def _persistent_ledger_settings(tmp_path: Path, **overrides: object) -> Settings:
-    payload = _ready_settings(tmp_path).model_dump() | {
-        "discovery_ledger_storage_mode": "persistent",
-        "discovery_ledger_persistent_root": str(tmp_path / "var-data"),
-        "federated_discovery_ledger_root": str(tmp_path / "var-data" / "federated_discovery_runs"),
-    }
+    payload = _ready_settings(tmp_path).model_dump()
+    payload.update(
+        {
+            "discovery_ledger_storage_mode": "persistent",
+            "discovery_ledger_persistent_root": str(tmp_path / "var-data"),
+            "federated_discovery_ledger_root": str(
+                tmp_path / "var-data" / "federated_discovery_runs"
+            ),
+        }
+    )
     payload.update(overrides)
     (tmp_path / "var-data").mkdir(parents=True, exist_ok=True)
     return Settings(_env_file=None, **payload)
@@ -249,10 +252,9 @@ def test_run_discovery_history_sanitizes_runtime_failures(
 
 def test_run_discovery_history_rejects_an_unavailable_runtime(tmp_path: Path) -> None:
     settings = _ready_settings(tmp_path)
-    settings = Settings(
-        _env_file=None,
-        **(settings.model_dump() | {"ke_executable": "missing-ke-command-for-test"}),
-    )
+    overrides = settings.model_dump()
+    overrides.update({"ke_executable": "missing-ke-command-for-test"})
+    settings = Settings(_env_file=None, **overrides)
 
     with pytest.raises(DiscoveryOrchestrationError, match="unavailable"):
         discovery_orchestration.run_discovery_history(settings, "rq-web-abc")
@@ -302,10 +304,9 @@ def test_run_discovery_candidate_snapshot_sanitizes_runtime_failures(
 
 def test_run_discovery_candidate_snapshot_rejects_an_unavailable_runtime(tmp_path: Path) -> None:
     settings = _ready_settings(tmp_path)
-    settings = Settings(
-        _env_file=None,
-        **(settings.model_dump() | {"ke_executable": "missing-ke-command-for-test"}),
-    )
+    overrides = settings.model_dump()
+    overrides.update({"ke_executable": "missing-ke-command-for-test"})
+    settings = Settings(_env_file=None, **overrides)
 
     with pytest.raises(DiscoveryOrchestrationError, match="unavailable"):
         discovery_orchestration.run_discovery_candidate_snapshot(settings, "run-prior")
@@ -329,10 +330,9 @@ def test_run_discovery_sanitizes_runtime_failures(
 
 def test_run_discovery_rejects_an_unavailable_runtime(tmp_path: Path) -> None:
     settings = _ready_settings(tmp_path)
-    settings = Settings(
-        _env_file=None,
-        **(settings.model_dump() | {"ke_executable": "missing-ke-command-for-test"}),
-    )
+    overrides = settings.model_dump()
+    overrides.update({"ke_executable": "missing-ke-command-for-test"})
+    settings = Settings(_env_file=None, **overrides)
 
     with pytest.raises(DiscoveryOrchestrationError, match="unavailable"):
         run_discovery(settings, "question")

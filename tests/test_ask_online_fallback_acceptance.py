@@ -152,7 +152,9 @@ def _poll_until_terminal(
     while time.monotonic() < deadline:
         response = client.get(f"/ask/session/{session_id}")
         assert response.status_code == 200
-        payload = response.json()
+        raw = response.json()
+        assert isinstance(raw, dict)
+        payload = dict(raw)
         if payload["terminal"]:
             return payload
         time.sleep(0.05)
