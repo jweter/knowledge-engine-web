@@ -129,3 +129,47 @@ def test_unreachable_poll_clears_active_stage_until_status_recovers(page: Page) 
     expect(progress).to_have_text("Research session ended without a displayable result.")
     expect(current).to_have_count(0)
     expect(page.locator("#async-research-error")).to_be_visible()
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        (
+            "online_evidence_only",
+            "This is a partial result from content-checked online evidence, not a synthesized "
+            "answer from the local indexed corpus. See the cited sources and coverage "
+            "limitations in the Research Report.",
+        ),
+        (
+            "local_corpus",
+            "This is a grounded partial answer from indexed evidence. Additional discovered "
+            "leads did not become the evidence used for this answer.",
+        ),
+        (
+            None,
+            "This is a partial research result. The evidence source is unknown; consult the "
+            "available provenance and limitations.",
+        ),
+        (
+            "future_source",
+            "This is a partial research result. The evidence source is unknown; consult the "
+            "available provenance and limitations.",
+        ),
+    ],
+)
+def test_partial_result_explanation_matches_its_evidence_source(
+    page: Page, source: str | None, expected: str
+) -> None:
+    response = {
+        "terminal": True,
+        "job_status": "completed",
+        "result": {
+            "research_state": "partial_answer",
+            "evidence_source": source,
+            "narrative_releaseable": False,
+        },
+    }
+    _open_polling_page(page, response)
+
+    expect(page.locator("#async-research-result")).to_be_visible()
+    expect(page.locator("#async-research-state-explanation")).to_have_text(expected)
