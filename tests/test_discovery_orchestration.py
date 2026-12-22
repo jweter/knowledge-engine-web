@@ -367,3 +367,13 @@ def test_guarded_discovery_runs_within_the_admitted_guard(
         "query": "question",
         "research_question_id": "rq-web-abc",
     }
+
+
+def test_cli_removed_after_capability_check(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings = _ready_settings(tmp_path)
+    resolutions = iter([sys.executable, None])
+    monkeypatch.setattr(discovery_orchestration, "_resolve_executable", lambda _: next(resolutions))
+    with pytest.raises(DiscoveryOrchestrationError):
+        run_discovery(settings, "protein folding")
