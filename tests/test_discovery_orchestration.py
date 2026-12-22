@@ -369,7 +369,9 @@ def test_guarded_discovery_runs_within_the_admitted_guard(
     }
 
 
-def test_cli_removed_after_capability_check(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_cli_removed_after_capability_check(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     settings = _ready_settings(tmp_path)
     resolutions = iter([sys.executable, None])
     monkeypatch.setattr(discovery_orchestration, "_resolve_executable", lambda _: next(resolutions))
