@@ -87,6 +87,10 @@ def _export_text(value: object) -> str:
     """
 
     collapsed = " ".join(str(value).split())
+    # Preserve literal character references when Markdown readers decode entities.
+    collapsed = re.sub(
+        r"&(?=(?:[A-Za-z][A-Za-z0-9]+|#[0-9]+|#[xX][0-9a-fA-F]+);)", "&amp;", collapsed
+    )
     return _MARKDOWN_SPECIAL_CHARS.sub(r"\\\1", collapsed)
 
 

@@ -240,3 +240,11 @@ def test_export_view_is_built_from_the_same_presentation_the_page_uses() -> None
 
     assert view.candidates is presentation.candidates
     assert view.disagreement_data_available is presentation.disagreement_data_available
+
+
+def test_markdown_preserves_literal_entities_in_research_titles() -> None:
+    result = _degraded_result()
+    title = "A &not; B &#8800; C & D"
+    candidate = replace(result.candidates[0], title=title)
+    view = _build_view(replace(result, candidates=(candidate,)))
+    assert r"### A &amp;not; B &amp;#8800; C & D" in render_discovery_export_markdown(view)
