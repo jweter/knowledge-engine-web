@@ -85,7 +85,8 @@ def run_discovery(
         )
 
     executable = _resolve_executable(settings.ke_executable)
-    assert executable is not None
+    if executable is None:
+        raise DiscoveryOrchestrationError("Discovery CLI is no longer available.")
 
     try:
         return federated_discover(
@@ -152,7 +153,8 @@ def run_discovery_history(
         )
 
     executable = _resolve_executable(settings.ke_executable)
-    assert executable is not None
+    if executable is None:
+        raise DiscoveryOrchestrationError("Discovery CLI is no longer available.")
 
     try:
         return federated_discover_history(
@@ -195,7 +197,8 @@ def run_discovery_candidate_snapshot(
         )
 
     executable = _resolve_executable(settings.ke_executable)
-    assert executable is not None
+    if executable is None:
+        raise DiscoveryOrchestrationError("Discovery CLI is no longer available.")
 
     try:
         return federated_coverage_report(
