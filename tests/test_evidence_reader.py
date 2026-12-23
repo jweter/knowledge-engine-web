@@ -174,8 +174,10 @@ def test_list_evidence_records_for_doi_returns_every_matching_record(tmp_path: P
     assert [record.evidence_record_id for record in records] == ["ev-1", "ev-3"]
 
 
+@pytest.mark.parametrize("query", ["10.1000/example", "DOI: 10.1000/EXAMPLE"])
 def test_list_evidence_records_for_doi_normalizes_the_doi_before_comparing(
     tmp_path: Path,
+    query: str,
 ) -> None:
     path = tmp_path / "evidence_records.jsonl"
     _write_jsonl(
@@ -183,7 +185,7 @@ def test_list_evidence_records_for_doi_normalizes_the_doi_before_comparing(
         {"evidence_record_id": "ev-1", "source_doi": "https://doi.org/10.1000/EXAMPLE"},
     )
 
-    records = list_evidence_records_for_doi(path, "10.1000/example")
+    records = list_evidence_records_for_doi(path, query)
 
     assert [record.evidence_record_id for record in records] == ["ev-1"]
 
