@@ -101,3 +101,8 @@ def test_relationship_candidates_report_notes_truncation_when_total_exceeds_show
 
     assert "Candidate pairs found: 163946" in report
     assert "Showing the top 1, ranked by number of shared concepts." in report
+
+
+def test_claim_heading_preserves_literal_closing_hashes() -> None:
+    claim = ClaimListItem(id=1, evidence_record_id="trial ###", created_at="2026-01-01")
+    assert r"## trial \#\#\#" in render_unconfirmed_claims_report([claim]).splitlines()
