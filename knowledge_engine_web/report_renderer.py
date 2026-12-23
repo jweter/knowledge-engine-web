@@ -38,6 +38,11 @@ def _report_text(value: object) -> str:
     return _MARKDOWN_SPECIAL_CHARS.sub(r"\\\1", collapsed)
 
 
+def _heading_id(value: object) -> str:
+    """Keep trailing hashes from being consumed as Markdown closing markers."""
+    return re.sub(r"(?<!\S)#+$", lambda m: r"\#" * len(m[0]), _report_text(value))
+
+
 def _generated_at() -> str:
     return datetime.now(UTC).isoformat()
 
@@ -108,7 +113,7 @@ def render_relationship_candidates_report(
         lines.extend(
             [
                 f"## {_report_text(candidate.claim_a_evidence_record_id)} <-> "
-                f"{_report_text(candidate.claim_b_evidence_record_id)}",
+                f"{_heading_id(candidate.claim_b_evidence_record_id)}",
                 "",
                 f"- Shared concepts ({len(candidate.shared_concept_labels)}): {concept_labels}",
                 "",
@@ -148,7 +153,7 @@ def render_unconfirmed_claims_report(claims: list[ClaimListItem]) -> str:
     for claim in claims:
         lines.extend(
             [
-                f"## {_report_text(claim.evidence_record_id)}",
+                f"## {_heading_id(claim.evidence_record_id)}",
                 "",
                 f"- Graph claim ID: {claim.id}",
                 f"- Created: {_report_text(claim.created_at)}",
