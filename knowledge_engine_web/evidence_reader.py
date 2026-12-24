@@ -184,6 +184,7 @@ def normalize_doi(doi: str) -> str:
         .removeprefix("https://doi.org/")
         .removeprefix("http://doi.org/")
         .removeprefix("doi:")
+        .strip()
     )
 
 
