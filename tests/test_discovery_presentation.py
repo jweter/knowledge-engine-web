@@ -342,3 +342,19 @@ def test_publication_status_keeps_unreported_additional_flags_unknown() -> None:
     assert status.correction_state == "not_checked"
     assert status.expression_of_concern_state == "not_checked"
     assert status.withdrawal_state == "not_checked"
+
+
+def test_later_empty_report_does_not_erase_provider_conflicts() -> None:
+    key = "doi:10.1000/example"
+    conflict = _Disagreement(
+        field="publication_year",
+        assertions=(_Assertion("crossref", "c", 2025), _Assertion("openalex", "o", 2026)),
+    )
+    candidate = _Candidate(key, "Trial", "10.1000/example", 2026, ("crossref", "openalex"))
+    populated = _CandidateDisagreements(key, (conflict,))
+    empty = _CandidateDisagreements(key, ())
+    for reports in ((populated, empty), (empty, populated)):
+        result = _Result(candidates=(candidate,), provider_disagreements=reports)
+        card = build_discovery_presentation(result).candidates[0]
+        assert card.disagreement_state == "reported"
+        assert len(card.disagreements) == 1
