@@ -7,6 +7,8 @@ latest_change_2026_11_15: "Deep-engineering session: `/ask`'s real Research job 
 
 latest_change_2026_12_20: "Issue #93 criterion 3: the async Ask partial-result explanation now differentiates local indexed evidence, content-checked online-only evidence, and unknown provenance. This is presentation only; no change to evidence validation, release eligibility, or the research job. Full Research Report v1 acceptance remains open."
 
+latest_change_2026_12_24: "Issue #93 criterion 5: durable session polling now escapes the configured filesystem path before opening the existing SQLite database in read-only URI mode, preserving literal filenames and relative-path behavior. Synthetic Windows regression tests verify the intended session is read. Broader deployed Research Report and session-resume acceptance remain open."
+
 product_decisions:
   - decided_at: "2026-09-11"
     decision: "Paid Render Research infrastructure (render.research.yaml: the persistent Web disk plus dedicated private Ollama service/model disk) is intentionally deferred. Jeremy confirmed zero-additional-cost/local infrastructure is now the authoritative path for operating and verifying Research capability, including Monster #79 acceptance -- not the paid hosted Render Blueprint."
