@@ -325,7 +325,8 @@ def build_discovery_presentation(result: DiscoveryResultSource) -> DiscoveryPres
 
     if result.provider_disagreements is not None:
         for candidate_report in result.provider_disagreements:
-            disagreement_index[candidate_report.canonical_id] = tuple(
+            key = candidate_report.canonical_id
+            disagreement_index[key] = disagreement_index.get(key, ()) + tuple(
                 ProviderDisagreementView(
                     field=disagreement.field,
                     assertions=tuple(
