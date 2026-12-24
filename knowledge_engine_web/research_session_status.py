@@ -173,6 +173,10 @@ def read_session_status(session_db_path: str, session_id: str) -> SessionStatusV
     try:
         connection.row_factory = sqlite3.Row
         try:
+            # A deferred read transaction pins one snapshot for both queries.
+            # Otherwise a concurrent worker commit can mix a stale session header
+            # with newer completed events. Closing the read-only connection ends it.
+            connection.execute("BEGIN")
             session_row = connection.execute(
                 "SELECT session_id, user_question_original, status, created_at, updated_at "
                 "FROM research_sessions WHERE session_id = ?",
