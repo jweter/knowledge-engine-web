@@ -615,7 +615,7 @@
     };
 
     const milliseconds = (value) => {
-      if (value === null || value === undefined) return "not recorded";
+      if (!Number.isFinite(value)) return "not recorded";
       if (Number.isSafeInteger(value) && value >= 1000) {
         const tenths = Math.floor(value / 100) + (value % 100 >= 50 ? 1 : 0);
         return `${Math.floor(tenths / 10)}.${tenths % 10}s`;
