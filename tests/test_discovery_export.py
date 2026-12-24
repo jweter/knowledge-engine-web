@@ -248,3 +248,12 @@ def test_markdown_preserves_literal_entities_in_research_titles() -> None:
     candidate = replace(result.candidates[0], title=title)
     view = _build_view(replace(result, candidates=(candidate,)))
     assert r"### A &amp;not; B &amp;#8800; C & D" in render_discovery_export_markdown(view)
+
+
+def test_discovery_title_preserves_trailing_hashes_without_changing_json() -> None:
+    result = _degraded_result()
+    title = "Study #3: C# vs ###"
+    candidate = replace(result.candidates[0], title=title)
+    view = _build_view(replace(result, candidates=(candidate,)))
+    assert r"### Study #3: C# vs \###" in render_discovery_export_markdown(view)
+    assert build_discovery_export_json(view)["candidates"][0]["title"] == title

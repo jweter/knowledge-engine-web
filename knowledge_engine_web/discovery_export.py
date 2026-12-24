@@ -246,7 +246,9 @@ def render_discovery_export_markdown(view: DiscoveryExportView) -> str:
 
 def _render_candidate_markdown(candidate: DiscoveryCandidateView) -> list[str]:
     status = candidate.publication_status
-    lines = [f"### {_export_text(candidate.title)}", ""]
+    # ATX headings discard a whitespace-separated closing run of hashes.
+    title = re.sub(r"(?<!\S)#+$", lambda m: "\\" + m[0], _export_text(candidate.title))
+    lines = [f"### {title}", ""]
 
     meta_bits = []
     if candidate.doi:
