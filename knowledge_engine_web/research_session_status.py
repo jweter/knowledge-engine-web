@@ -164,7 +164,9 @@ def read_session_status(session_db_path: str, session_id: str) -> SessionStatusV
         return None
 
     try:
-        connection = sqlite3.connect(f"file:{database_path}?mode=ro", uri=True)
+        # Encode filesystem metacharacters before appending SQLite's URI options.
+        # Otherwise a literal fragment or percent escape can redirect the read.
+        connection = sqlite3.connect(f"{database_path.absolute().as_uri()}?mode=ro", uri=True)
     except sqlite3.DatabaseError:
         return None
 
