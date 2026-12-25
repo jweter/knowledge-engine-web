@@ -281,3 +281,10 @@ def test_index_evidence_records_by_id_raises_on_a_malformed_json_line(tmp_path: 
 
     with pytest.raises(EvidenceRecordsError):
         index_evidence_records_by_id(path)
+
+
+@pytest.mark.parametrize("bad", ["10.1000/a\x00b", "10.1000/a\x7fb", "10.1000/a\x85b"])
+def test_corrupt_doi_cannot_join_evidence(tmp_path: Path, bad: str) -> None:
+    path = tmp_path / "evidence_records.jsonl"
+    _write_jsonl(path, {"evidence_record_id": "ev-1", "source_doi": bad})
+    assert not list_evidence_records_for_doi(path, bad)

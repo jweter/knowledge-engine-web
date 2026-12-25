@@ -129,6 +129,8 @@ def list_evidence_records_for_doi(path: Path, doi: str) -> list[EvidenceRecordDe
         return []
 
     normalized_target = normalize_doi(doi)
+    if not normalized_target:
+        return []
     matches: list[EvidenceRecordDetail] = []
     with path.open(encoding="utf-8") as handle:
         for line_number, raw_line in enumerate(handle, start=1):
@@ -170,6 +172,8 @@ def index_evidence_records_by_doi(path: Path) -> dict[str, tuple[EvidenceRecordD
             if not isinstance(record_doi, str) or not record_doi.strip():
                 continue
             normalized_doi = normalize_doi(record_doi)
+            if not normalized_doi:
+                continue
             records_by_doi.setdefault(normalized_doi, []).append(_to_detail(record))
 
     return {doi: tuple(records) for doi, records in records_by_doi.items()}
@@ -178,6 +182,8 @@ def index_evidence_records_by_doi(path: Path) -> dict[str, tuple[EvidenceRecordD
 def normalize_doi(doi: str) -> str:
     """Normalize a DOI for deterministic comparison, matching `core`'s own `normalize_doi`."""
 
+    if any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in doi.strip()):
+        return ""
     return (
         doi.strip()
         .lower()
