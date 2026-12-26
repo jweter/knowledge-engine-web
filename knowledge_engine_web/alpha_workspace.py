@@ -205,6 +205,9 @@ def _atomic_write_lines(destination: Path, lines: list[str]) -> None:
 
 
 def _normalize_doi(value: str) -> str:
+    # Reject controls before strip() can turn corrupt metadata into a valid key.
+    if any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in value):
+        return ""
     normalized = value.strip().lower()
     for prefix in ("https://doi.org/", "http://doi.org/", "doi:"):
         if normalized.startswith(prefix):
