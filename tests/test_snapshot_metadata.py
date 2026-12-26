@@ -50,3 +50,14 @@ def test_read_snapshot_metadata_reports_missing_file_without_path(
 
     assert result.metadata is None
     assert result.unavailable_reason == "Snapshot metadata is not available."
+
+
+def test_conflicting_snapshot_identity_is_not_displayed(tmp_path: Path) -> None:
+    path = tmp_path / "snapshot.json"
+    raw = json.dumps(_payload())
+    path.write_text('{"corpus_id":"other",' + raw[1:], encoding="utf-8")
+
+    result = read_snapshot_metadata(path)
+
+    assert result.metadata is None
+    assert result.unavailable_reason == "Snapshot metadata is unavailable or invalid."
