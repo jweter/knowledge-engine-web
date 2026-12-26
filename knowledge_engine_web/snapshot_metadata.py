@@ -36,11 +36,20 @@ def read_snapshot_metadata(path: Path) -> SnapshotMetadataResult:
     if not path.is_file():
         return SnapshotMetadataResult(None, "Snapshot metadata is not available.")
     try:
-        payload: Any = json.loads(path.read_text(encoding="utf-8"))
+        payload: Any = json.loads(
+            path.read_text(encoding="utf-8"), object_pairs_hook=_unique_fields
+        )
         metadata = _validate(payload)
     except (OSError, UnicodeError, json.JSONDecodeError, ValueError, TypeError):
         return SnapshotMetadataResult(None, "Snapshot metadata is unavailable or invalid.")
     return SnapshotMetadataResult(metadata, None)
+
+
+def _unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("Ambiguous snapshot metadata")
+    return fields
 
 
 def _validate(payload: Any) -> SnapshotMetadata:
