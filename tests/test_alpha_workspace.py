@@ -141,3 +141,20 @@ def test_dockerfile_builds_sources_and_uses_persistent_aware_startup() -> None:
     assert "alpha_workspace seed" in startup
     assert 'export KE_WEB_EVIDENCE_RECORDS_PATH="$core_workspace/evidence_records.jsonl"' in startup
     assert 'export KE_WEB_SOURCES_PATH="$persistent_root/sources.csv"' in startup
+
+
+def test_snapshot_rejects_controls_before_deduplication(tmp_path: Path) -> None:
+    database = tmp_path / "papers.sqlite3"
+    output = tmp_path / "sources.csv"
+    _write_papers_db(
+        database,
+        [
+            ("\x1e10.1/a", "Bad"),
+            ("10.1/a", "Good"),
+            ("10.2/b\x85", "Bad"),
+            ("10.3/\x7fc", "Bad"),
+        ],
+    )
+
+    assert build_sources_snapshot(database, output) == 1
+    assert output.read_text(encoding="utf-8").splitlines() == ["doi,title", "10.1/a,Good"]
