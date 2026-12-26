@@ -11,6 +11,8 @@ latest_change_2026_12_24: "Issue #93 criterion 5: durable session polling now es
 
 latest_change_2026_12_24_polling_snapshot: "Issue #93 criterion 5: read-only research-session polling now reads the session header and completed events from one SQLite snapshot, preventing a concurrent worker commit from mixing earlier session status with later event history. A deterministic two-connection WAL regression verifies that the next poll still observes the new committed state. Broader deployed Research Report and session-resume acceptance remain open."
 
+latest_change_2026_12_26_mobile_review_path: "Issue #140: mobile review history opens the literal configured SQLite database path in read-only URI mode, rather than interpreting filename characters as URI syntax. Synthetic regressions cover absolute and relative paths, conflicting alias files, and the absence of alias creation. Existing append-only verdict history and build identity semantics are unchanged; real iPhone Safari Product Reality acceptance remains open."
+
 product_decisions:
   - decided_at: "2026-09-11"
     decision: "Paid Render Research infrastructure (render.research.yaml: the persistent Web disk plus dedicated private Ollama service/model disk) is intentionally deferred. Jeremy confirmed zero-additional-cost/local infrastructure is now the authoritative path for operating and verifying Research capability, including Monster #79 acceptance -- not the paid hosted Render Blueprint."

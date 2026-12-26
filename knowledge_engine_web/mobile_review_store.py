@@ -133,7 +133,7 @@ def read_mobile_review_history(session_db_path: str, session_id: str) -> list[Mo
     _ensure_migrated(session_db_path)
     try:
         connection = sqlite3.connect(
-            f"file:{database_path}?mode=ro",
+            f"{database_path.absolute().as_uri()}?mode=ro",
             uri=True,
             timeout=5.0,
         )
