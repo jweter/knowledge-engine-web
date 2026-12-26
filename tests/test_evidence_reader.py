@@ -288,3 +288,17 @@ def test_corrupt_doi_cannot_join_evidence(tmp_path: Path, bad: str) -> None:
     path = tmp_path / "evidence_records.jsonl"
     _write_jsonl(path, {"evidence_record_id": "ev-1", "source_doi": bad})
     assert not list_evidence_records_for_doi(path, bad)
+
+
+@pytest.mark.parametrize("sep", ["\u2028", "\u2029", "\x0b", "\x0c", "\x85"])
+def test_multiline_doi_does_not_pollute_valid_group(tmp_path: Path, sep: str) -> None:
+    path = tmp_path / "evidence_records.jsonl"
+    key = "10.1000/ab"
+    _write_jsonl(
+        path,
+        {"evidence_record_id": "bad", "source_doi": key + sep},
+        {"evidence_record_id": "good", "source_doi": key},
+    )
+    assert len(index_evidence_records_by_doi(path)[key]) == 1
+    assert not list_evidence_records_for_doi(path, key + sep)
+    assert not list_evidence_records_for_doi(path, key + sep + "x")

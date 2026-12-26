@@ -182,7 +182,7 @@ def index_evidence_records_by_doi(path: Path) -> dict[str, tuple[EvidenceRecordD
 def normalize_doi(doi: str) -> str:
     """Normalize a DOI for deterministic comparison, matching `core`'s own `normalize_doi`."""
 
-    if any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in doi.strip()):
+    if any(ord(char) < 32 or 127 <= ord(char) <= 159 or ord(char) in (8232, 8233) for char in doi):
         return ""
     return (
         doi.strip()
