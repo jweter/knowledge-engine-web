@@ -390,3 +390,51 @@ def test_post_lock_recheck_catches_a_table_migrated_after_the_first_read(
     assert [entry.review for entry in history] == ["PASS"]
     assert history[0].web_commit == "already-migrated-sha"
     assert history[0].build_identity_verified is True
+
+
+@pytest.mark.parametrize(
+    ("filename", "uri_alias"),
+    [
+        ("review#archive.sqlite3", "review"),
+        ("review%20archive.sqlite3", "review archive.sqlite3"),
+        ("review%23archive.sqlite3", "review#archive.sqlite3"),
+    ],
+)
+@pytest.mark.parametrize("relative", [False, True])
+def test_review_history_uses_literal_configured_database_path(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    filename: str,
+    uri_alias: str,
+    relative: bool,
+) -> None:
+    session_db = tmp_path / filename
+    decoy_db = tmp_path / uri_alias
+
+    _record(session_db, "session-1", "FLAG", web_commit="original-build")
+    _record(session_db, "session-1", "PASS", web_commit="retested-build")
+    _record(decoy_db, "session-1", "FAIL", web_commit="wrong-build")
+
+    configured_db = session_db
+    if relative:
+        monkeypatch.chdir(tmp_path)
+        configured_db = Path(filename)
+
+    history = read_mobile_review_history(str(configured_db), "session-1")
+    assert [(entry.review, entry.web_commit) for entry in history] == [
+        ("FLAG", "original-build"),
+        ("PASS", "retested-build"),
+    ]
+    current = read_mobile_review(str(configured_db), "session-1")
+    assert current is not None
+    assert current.web_commit == "retested-build"
+
+
+def test_review_history_does_not_create_a_uri_alias(tmp_path: Path) -> None:
+    session_db = tmp_path / "review#archive.sqlite3"
+    uri_alias = tmp_path / "review"
+    _record(session_db, "session-1", "FLAG")
+
+    history = read_mobile_review_history(str(session_db), "session-1")
+    assert not uri_alias.exists()
+    assert [entry.review for entry in history] == ["FLAG"]
