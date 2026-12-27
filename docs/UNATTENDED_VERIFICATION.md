@@ -71,10 +71,12 @@ Both `browser_ask` and `browser_e2e` also collect screenshot evidence: each sets
 `SCREENSHOT_DIR_ENV_VAR` (`KE_WEB_BROWSER_E2E_SCREENSHOT_DIR`) in the pytest subprocess's
 environment, and the shared `page` fixture (`tests/conftest.py`, via
 `tests/_browser_e2e_support.py::capture_page_screenshot`) captures a best-effort PNG screenshot of
-that test's final page state into `<state_dir>/screenshots/<check_name>/<test-nodeid>.png` on
+that test's final page state into `<state_dir>/browser-evidence/<check_name>/run-*/screenshots/<test-nodeid>.png` on
 teardown. A capture failure never fails the underlying test. The check's summary reports how many
 screenshots were captured and their sanitized directory; the images themselves stay on the worker's
-local disk (never uploaded to the issue) alongside the existing per-check log/JUnit artifacts.
+local disk (never uploaded to the issue) alongside the per-invocation log/JUnit artifacts.
+Each check invocation uses a fresh directory even when the same state directory is reused;
+older evidence is retained for diagnosis, never counted or accepted as evidence for a new run.
 
 A stale process lock is reclaimed automatically; secrets, absolute local paths, and the home
 directory are stripped from every summary before it is written or published. A sanitized

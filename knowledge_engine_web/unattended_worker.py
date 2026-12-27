@@ -8,6 +8,7 @@ import re
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -399,10 +400,16 @@ def _parse_junit_counts(path: Path) -> tuple[int, int, int, int] | None:
         return None
 
 
-def _screenshot_evidence_dir(state_dir: Path, check_name: str) -> Path:
-    directory = state_dir / "screenshots" / check_name
-    directory.mkdir(parents=True, exist_ok=True)
-    return directory
+def _browser_evidence_paths(state_dir: Path, check_name: str) -> tuple[Path, Path, Path]:
+    # An exit code alone cannot attest browser execution. A prior JUnit report
+    # or screenshot must never become evidence for a new exact-head request.
+    # Keep previous local artifacts intact, but use a fresh directory per run.
+    parent = state_dir / "browser-evidence" / check_name
+    parent.mkdir(parents=True, exist_ok=True)
+    directory = Path(tempfile.mkdtemp(prefix="run-", dir=parent))
+    screenshot_dir = directory / "screenshots"
+    screenshot_dir.mkdir()
+    return directory / "run.log", directory / "junit.xml", screenshot_dir
 
 
 def _with_screenshot_evidence(
@@ -435,9 +442,7 @@ def run_browser_ask(
     shared `page` fixture captures a best-effort screenshot into that directory.
     """
 
-    log_path = state_dir / "logs" / "browser-ask.log"
-    junit_path = state_dir / "browser-ask-junit.xml"
-    screenshot_dir = _screenshot_evidence_dir(state_dir, "browser_ask")
+    log_path, junit_path, screenshot_dir = _browser_evidence_paths(state_dir, "browser_ask")
     env = dict(os.environ)
     env[SCREENSHOT_DIR_ENV_VAR] = str(screenshot_dir)
     code, duration, timed_out = run_logged(
@@ -520,9 +525,7 @@ def run_browser_e2e(
     into that directory.
     """
 
-    log_path = state_dir / "logs" / "browser-e2e.log"
-    junit_path = state_dir / "browser-e2e-junit.xml"
-    screenshot_dir = _screenshot_evidence_dir(state_dir, "browser_e2e")
+    log_path, junit_path, screenshot_dir = _browser_evidence_paths(state_dir, "browser_e2e")
     env = dict(os.environ)
     env[SCREENSHOT_DIR_ENV_VAR] = str(screenshot_dir)
     code, duration, timed_out = run_logged(
