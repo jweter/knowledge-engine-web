@@ -5,6 +5,7 @@ import os
 import signal
 import subprocess
 import urllib.request
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -348,6 +349,34 @@ def _write_junit_report(
     )
 
 
+def _browser_runner(
+    *,
+    tests: int,
+    failures: int = 0,
+    skipped: int = 0,
+    code: int = 0,
+    duration: float = 2.0,
+    screenshots: int = 0,
+) -> Callable[..., tuple[int, float, bool]]:
+    """Model a subprocess writing only its own fresh artifacts."""
+
+    def run(command: list[str], **kwargs: object) -> tuple[int, float, bool]:
+        junit_path = Path(
+            next(
+                arg.removeprefix("--junitxml=") for arg in command if arg.startswith("--junitxml=")
+            )
+        )
+        _write_junit_report(junit_path, tests=tests, failures=failures, skipped=skipped)
+        env = kwargs["env"]
+        assert isinstance(env, dict)
+        screenshot_dir = Path(env[worker.SCREENSHOT_DIR_ENV_VAR])
+        for index in range(screenshots):
+            (screenshot_dir / f"test_{index}.png").write_bytes(b"fake-png")
+        return code, duration, False
+
+    return run
+
+
 def test_parse_junit_counts_reads_testsuite_totals(tmp_path: Path) -> None:
     path = tmp_path / "report.xml"
     _write_junit_report(path, tests=6, failures=1, errors=0, skipped=2)
@@ -368,8 +397,7 @@ def test_run_browser_ask_all_skipped_is_environment_failure(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     state_dir = tmp_path / "state"
-    _write_junit_report(state_dir / "browser-ask-junit.xml", tests=6, skipped=6)
-    monkeypatch.setattr(worker, "run_logged", lambda *args, **kwargs: (0, 1.0, False))
+    monkeypatch.setattr(worker, "run_logged", _browser_runner(tests=6, skipped=6))
 
     status, summary, failure_class = worker.run_browser_ask(tmp_path, state_dir, 30)
 
@@ -406,8 +434,7 @@ def test_run_browser_ask_reports_fail_on_real_assertion_failure(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     state_dir = tmp_path / "state"
-    _write_junit_report(state_dir / "browser-ask-junit.xml", tests=6, failures=1, skipped=0)
-    monkeypatch.setattr(worker, "run_logged", lambda *args, **kwargs: (1, 2.0, False))
+    monkeypatch.setattr(worker, "run_logged", _browser_runner(tests=6, failures=1, code=1))
 
     status, summary, failure_class = worker.run_browser_ask(tmp_path, state_dir, 30)
 
@@ -420,8 +447,7 @@ def test_run_browser_ask_reports_pass_when_every_test_ran(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     state_dir = tmp_path / "state"
-    _write_junit_report(state_dir / "browser-ask-junit.xml", tests=6, skipped=0)
-    monkeypatch.setattr(worker, "run_logged", lambda *args, **kwargs: (0, 2.0, False))
+    monkeypatch.setattr(worker, "run_logged", _browser_runner(tests=6))
 
     status, summary, failure_class = worker.run_browser_ask(tmp_path, state_dir, 30)
 
@@ -434,7 +460,6 @@ def test_run_browser_ask_requests_screenshot_evidence_via_env(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     state_dir = tmp_path / "state"
-    _write_junit_report(state_dir / "browser-ask-junit.xml", tests=6, skipped=0)
     captured: dict[str, object] = {}
 
     def fake_run_logged(*args: object, **kwargs: object) -> tuple[int, float, bool]:
@@ -447,19 +472,16 @@ def test_run_browser_ask_requests_screenshot_evidence_via_env(
 
     env = captured["env"]
     assert isinstance(env, dict)
-    assert env[worker.SCREENSHOT_DIR_ENV_VAR] == str(state_dir / "screenshots" / "browser_ask")
+    screenshot_dir = Path(env[worker.SCREENSHOT_DIR_ENV_VAR])
+    assert screenshot_dir.is_dir()
+    assert screenshot_dir.parent.parent == state_dir / "browser-evidence" / "browser_ask"
 
 
 def test_run_browser_ask_reports_captured_screenshot_count(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     state_dir = tmp_path / "state"
-    _write_junit_report(state_dir / "browser-ask-junit.xml", tests=6, skipped=0)
-    screenshot_dir = state_dir / "screenshots" / "browser_ask"
-    screenshot_dir.mkdir(parents=True)
-    (screenshot_dir / "test_a.png").write_bytes(b"fake-png")
-    (screenshot_dir / "test_b.png").write_bytes(b"fake-png")
-    monkeypatch.setattr(worker, "run_logged", lambda *args, **kwargs: (0, 2.0, False))
+    monkeypatch.setattr(worker, "run_logged", _browser_runner(tests=6, screenshots=2))
 
     status, summary, failure_class = worker.run_browser_ask(tmp_path, state_dir, 30)
 
@@ -494,8 +516,7 @@ def test_run_browser_e2e_all_skipped_is_environment_failure(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     state_dir = tmp_path / "state"
-    _write_junit_report(state_dir / "browser-e2e-junit.xml", tests=120, skipped=120)
-    monkeypatch.setattr(worker, "run_logged", lambda *args, **kwargs: (0, 1.0, False))
+    monkeypatch.setattr(worker, "run_logged", _browser_runner(tests=120, skipped=120))
 
     status, summary, failure_class = worker.run_browser_e2e(tmp_path, state_dir, 30)
 
@@ -532,8 +553,7 @@ def test_run_browser_e2e_reports_fail_on_real_assertion_failure(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     state_dir = tmp_path / "state"
-    _write_junit_report(state_dir / "browser-e2e-junit.xml", tests=120, failures=2, skipped=0)
-    monkeypatch.setattr(worker, "run_logged", lambda *args, **kwargs: (1, 5.0, False))
+    monkeypatch.setattr(worker, "run_logged", _browser_runner(tests=120, failures=2, code=1))
 
     status, summary, failure_class = worker.run_browser_e2e(tmp_path, state_dir, 30)
 
@@ -546,8 +566,7 @@ def test_run_browser_e2e_reports_pass_when_every_test_ran(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     state_dir = tmp_path / "state"
-    _write_junit_report(state_dir / "browser-e2e-junit.xml", tests=120, skipped=0)
-    monkeypatch.setattr(worker, "run_logged", lambda *args, **kwargs: (0, 5.0, False))
+    monkeypatch.setattr(worker, "run_logged", _browser_runner(tests=120))
 
     status, summary, failure_class = worker.run_browser_e2e(tmp_path, state_dir, 30)
 
@@ -560,7 +579,6 @@ def test_run_browser_e2e_requests_screenshot_evidence_via_env(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     state_dir = tmp_path / "state"
-    _write_junit_report(state_dir / "browser-e2e-junit.xml", tests=120, skipped=0)
     captured: dict[str, object] = {}
 
     def fake_run_logged(*args: object, **kwargs: object) -> tuple[int, float, bool]:
@@ -573,18 +591,16 @@ def test_run_browser_e2e_requests_screenshot_evidence_via_env(
 
     env = captured["env"]
     assert isinstance(env, dict)
-    assert env[worker.SCREENSHOT_DIR_ENV_VAR] == str(state_dir / "screenshots" / "browser_e2e")
+    screenshot_dir = Path(env[worker.SCREENSHOT_DIR_ENV_VAR])
+    assert screenshot_dir.is_dir()
+    assert screenshot_dir.parent.parent == state_dir / "browser-evidence" / "browser_e2e"
 
 
 def test_run_browser_e2e_reports_captured_screenshot_count(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     state_dir = tmp_path / "state"
-    _write_junit_report(state_dir / "browser-e2e-junit.xml", tests=120, skipped=0)
-    screenshot_dir = state_dir / "screenshots" / "browser_e2e"
-    screenshot_dir.mkdir(parents=True)
-    (screenshot_dir / "test_a.png").write_bytes(b"fake-png")
-    monkeypatch.setattr(worker, "run_logged", lambda *args, **kwargs: (0, 5.0, False))
+    monkeypatch.setattr(worker, "run_logged", _browser_runner(tests=120, screenshots=1))
 
     status, summary, failure_class = worker.run_browser_e2e(tmp_path, state_dir, 30)
 
@@ -597,7 +613,6 @@ def test_run_browser_e2e_uses_the_browser_e2e_marker(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     state_dir = tmp_path / "state"
-    _write_junit_report(state_dir / "browser-e2e-junit.xml", tests=1, skipped=0)
     captured: dict[str, object] = {}
 
     def fake_run_logged(command: list[str], **kwargs: object) -> tuple[int, float, bool]:
@@ -797,7 +812,17 @@ def test_main_reports_review_required_for_unreadable_request(
     assert "invalid WorkerRequest" in capsys.readouterr().err
 
 
-def test_main_reports_worker_busy_when_lock_is_held(tmp_path: Path) -> None:
+def test_main_reports_worker_busy_when_lock_is_held(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Never let a synthetic request publish a real GitHub receipt on Windows.
+    published: list[WorkerResult] = []
+
+    def capture_publication(result: WorkerResult, state_dir: Path) -> str:
+        published.append(result)
+        return "PUBLISHED"
+
+    monkeypatch.setattr(worker, "publish_sanitized_result", capture_publication)
     state_dir = tmp_path / "state"
     state_dir.mkdir(parents=True)
     (state_dir / worker.LOCK_NAME).write_text(str(os.getpid()), encoding="ascii")
@@ -819,3 +844,5 @@ def test_main_reports_worker_busy_when_lock_is_held(tmp_path: Path) -> None:
     assert exit_code == 3
     result = json.loads((state_dir / "latest-result.json").read_text(encoding="utf-8"))
     assert result["failure_class"] == "WORKER_BUSY"
+    assert len(published) == 1
+    assert published[0].failure_class == "WORKER_BUSY"
