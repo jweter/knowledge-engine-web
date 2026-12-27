@@ -13,6 +13,8 @@ latest_change_2026_12_24_polling_snapshot: "Issue #93 criterion 5: read-only res
 
 latest_change_2026_12_26_mobile_review_path: "Issue #140: mobile review history opens the literal configured SQLite database path in read-only URI mode, rather than interpreting filename characters as URI syntax. Synthetic regressions cover absolute and relative paths, conflicting alias files, and the absence of alias creation. Existing append-only verdict history and build identity semantics are unchanged; real iPhone Safari Product Reality acceptance remains open."
 
+latest_change_2026_12_26_research_job_path: "Issue #93 criterion 5: the durable Web research-job poll reader now encodes literal configured SQLite paths before adding its read-only URI option, matching the session-status reader. Regression tests cover absolute and relative paths with fragment/percent-escape characters, missing and conflicting alias files, and unchanged store contents. Broader Research Report and deployed resume acceptance remain open."
+
 product_decisions:
   - decided_at: "2026-09-11"
     decision: "Paid Render Research infrastructure (render.research.yaml: the persistent Web disk plus dedicated private Ollama service/model disk) is intentionally deferred. Jeremy confirmed zero-additional-cost/local infrastructure is now the authoritative path for operating and verifying Research capability, including Monster #79 acceptance -- not the paid hosted Render Blueprint."
