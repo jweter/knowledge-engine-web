@@ -159,8 +159,10 @@ def read_research_job(session_db_path: str, session_id: str) -> ResearchJobView 
     if not database_path.is_file():
         return None
     try:
+        # Encode the literal pathname before adding read-only URI options.
+        # A raw fragment or percent escape can point polling at another store.
         connection = sqlite3.connect(
-            f"file:{database_path}?mode=ro",
+            f"{database_path.absolute().as_uri()}?mode=ro",
             uri=True,
             timeout=5.0,
         )
