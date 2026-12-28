@@ -396,6 +396,11 @@ def test_claim_detail_page_renders_evidence_record_content_when_configured(
                 "outcome": "Change in Y.",
                 "result_summary": "X reduced Y by 10% versus placebo.",
                 "limitations": ["Single trial."],
+                "dose": "Participants received 10 mg daily.",
+                "duration": "The trial lasted 12 weeks.",
+                "measurement_method": "Measured using an automated device.",
+                "effect_size": "A difference of 5 units was reported.",
+                "confidence_interval": "95% CI: 2 to 8 units.",
             }
         )
         + "\n",
@@ -411,6 +416,14 @@ def test_claim_detail_page_renders_evidence_record_content_when_configured(
     assert "X reduces Y in adults." in response.text
     assert "X reduced Y by 10% versus placebo." in response.text
     assert "Single trial." in response.text
+    for attribute in (
+        "Participants received 10 mg daily.",
+        "The trial lasted 12 weeks.",
+        "Measured using an automated device.",
+        "A difference of 5 units was reported.",
+        "95% CI: 2 to 8 units.",
+    ):
+        assert attribute in response.text
 
 
 def test_claim_detail_page_escapes_evidence_record_content(
@@ -428,6 +441,9 @@ def test_claim_detail_page_escapes_evidence_record_content(
             {
                 "evidence_record_id": "ev-1",
                 "claim_text": "<script>alert(1)</script>",
+                "dose": "<img src=x onerror=alert(1)>",
+                "duration": None,
+                "confidence_interval": {"unexpected": "not displayable"},
             }
         )
         + "\n",
@@ -441,6 +457,11 @@ def test_claim_detail_page_escapes_evidence_record_content(
     assert response.status_code == 200
     assert "<script>" not in response.text
     assert "&lt;script&gt;" in response.text
+    assert "<img src=x onerror=alert(1)>" not in response.text
+    assert "&lt;img src=x onerror=alert(1)&gt;" in response.text
+    assert "<th>Duration</th><td>Not recorded</td>" in response.text
+    assert "<th>Confidence interval</th><td>Not recorded</td>" in response.text
+    assert "not displayable" not in response.text
 
 
 def test_claim_detail_page_shows_not_yet_assessable_with_no_relationships(
