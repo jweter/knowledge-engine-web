@@ -20,7 +20,14 @@
   <tr><th>Intervention</th><td>{{ evidence.intervention or "--" }}</td></tr>
   <tr><th>Comparator</th><td>{{ evidence.comparator or "--" }}</td></tr>
   <tr><th>Outcome</th><td>{{ evidence.outcome or "--" }}</td></tr>
+  <tr><th>Dose</th><td>{{ evidence.dose or "Not recorded" }}</td></tr>
+  <tr><th>Duration</th><td>{{ evidence.duration or "Not recorded" }}</td></tr>
+  <tr><th>Measurement method</th><td>{{ evidence.measurement_method or "Not recorded" }}</td></tr>
+  <tr><th>Effect size</th><td>{{ evidence.effect_size or "Not recorded" }}</td></tr>
+  <tr><th>Confidence interval</th><td>{{ evidence.confidence_interval or "Not recorded" }}</td></tr>
 </table>
+<p class="disclaimer">Study attributes are stored source statements, not newly calculated
+  values. "Not recorded" indicates unavailable structured evidence, not absence in the study.</p>
 <p><strong>Result:</strong> {{ evidence.result_summary or "(not recorded)" }}</p>
 {% if evidence.short_source_excerpt %}
 <p><strong>Source excerpt:</strong> &ldquo;{{ evidence.short_source_excerpt }}&rdquo;</p>

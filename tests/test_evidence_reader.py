@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+from jinja2 import ChoiceLoader, DictLoader, Environment, FileSystemLoader, select_autoescape
 
 from knowledge_engine_web.evidence_reader import (
     EvidenceRecordsError,
@@ -302,3 +303,73 @@ def test_multiline_doi_does_not_pollute_valid_group(tmp_path: Path, sep: str) ->
     assert len(index_evidence_records_by_doi(path)[key]) == 1
     assert not list_evidence_records_for_doi(path, key + sep)
     assert not list_evidence_records_for_doi(path, key + sep + "x")
+
+
+@pytest.mark.parametrize(
+    "stored,expected",
+    [
+        ("Source-reported statement.", "Source-reported statement."),
+        (None, None),
+        ("   ", None),
+        (42, None),
+        ({"value": "unknown shape"}, None),
+    ],
+)
+def test_read_study_attributes_preserves_only_recorded_strings(
+    tmp_path: Path, stored: object, expected: str | None
+) -> None:
+    path = tmp_path / "evidence_records.jsonl"
+    fields = ("dose", "duration", "measurement_method", "effect_size", "confidence_interval")
+    _write_jsonl(path, {"evidence_record_id": "ev-1", **dict.fromkeys(fields, stored)})
+    detail = read_evidence_record(path, "ev-1")
+    assert detail is not None
+    for field in fields:
+        assert getattr(detail, field) == expected
+
+
+def test_read_study_attributes_missing_from_legacy_record(tmp_path: Path) -> None:
+    path = tmp_path / "evidence_records.jsonl"
+    _write_jsonl(path, {"evidence_record_id": "ev-1"})
+    detail = read_evidence_record(path, "ev-1")
+    assert detail is not None
+    assert detail.dose is None
+    assert detail.duration is None
+    assert detail.measurement_method is None
+    assert detail.effect_size is None
+    assert detail.confidence_interval is None
+
+
+def test_claim_template_renders_study_attributes_without_inventing_values(tmp_path: Path) -> None:
+    path = tmp_path / "evidence_records.jsonl"
+    _write_jsonl(
+        path,
+        {
+            "evidence_record_id": "ev-1",
+            "dose": "<img src=x onerror=alert(1)>",
+            "duration": "The trial lasted 12 weeks.",
+            "measurement_method": "Measured using an automated device.",
+            "effect_size": "A difference of 5 units was reported.",
+            "confidence_interval": None,
+        },
+    )
+    detail = read_evidence_record(path, "ev-1")
+    environment = Environment(
+        loader=ChoiceLoader(
+            [
+                DictLoader({"base.html": "{% block content %}{% endblock %}"}),
+                FileSystemLoader(
+                    Path(__file__).resolve().parents[1] / "knowledge_engine_web" / "templates"
+                ),
+            ]
+        ),
+        autoescape=select_autoescape(("html",)),
+    )
+    html = environment.get_template("claim_detail.html").render(
+        claim={"evidence_record_id": "ev-1"}, evidence=detail, intelligence=None
+    )
+    assert "&lt;img src=x onerror=alert(1)&gt;" in html
+    assert "<img src=x onerror=alert(1)>" not in html
+    assert "The trial lasted 12 weeks." in html
+    assert "Measured using an automated device." in html
+    assert "A difference of 5 units was reported." in html
+    assert "<th>Confidence interval</th><td>Not recorded</td>" in html

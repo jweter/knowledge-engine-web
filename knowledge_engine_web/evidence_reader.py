@@ -49,6 +49,12 @@ class EvidenceRecordDetail:
     extraction_status: str | None
     review_status: str | None
     review_checklist: dict[str, Any]
+    # Optional claim-level source statements in Core's additive JSONL contract.
+    dose: str | None = None
+    duration: str | None = None
+    measurement_method: str | None = None
+    effect_size: str | None = None
+    confidence_interval: str | None = None
 
 
 def read_evidence_record(path: Path, evidence_record_id: str) -> EvidenceRecordDetail | None:
@@ -213,6 +219,11 @@ def count_evidence_records(path: Path) -> int:
     return count
 
 
+def _optional_source_statement(value: object) -> str | None:
+    """Return a stored nonblank statement verbatim; never infer or coerce it."""
+    return value if isinstance(value, str) and value.strip() else None
+
+
 def _to_detail(record: dict[str, Any]) -> EvidenceRecordDetail:
     limitations = record.get("limitations")
     review_checklist = record.get("review_checklist")
@@ -238,4 +249,9 @@ def _to_detail(record: dict[str, Any]) -> EvidenceRecordDetail:
         extraction_status=record.get("extraction_status"),
         review_status=record.get("review_status"),
         review_checklist=review_checklist if isinstance(review_checklist, dict) else {},
+        dose=_optional_source_statement(record.get("dose")),
+        duration=_optional_source_statement(record.get("duration")),
+        measurement_method=_optional_source_statement(record.get("measurement_method")),
+        effect_size=_optional_source_statement(record.get("effect_size")),
+        confidence_interval=_optional_source_statement(record.get("confidence_interval")),
     )

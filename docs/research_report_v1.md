@@ -203,3 +203,14 @@ either path is still undemonstrated.
 ## Layer 1 key limitations and directness (2026-12-20)
 
 Layer 1 now surfaces, without opening Layer 2: a per-conclusion directness badge (text plus solid/dashed border, not color alone) with supporting vs null/contradicting evidence counts, a "Key limitations and missing evidence" block driven by the report-level `missing_evidence`, and a visible notice when `degraded_providers` is non-empty. All fields come from the existing structured `ResearchReport`; no prose scraping and no new contract fields. Still open: source-level study attributes (population/dose/duration/CI) depend on AI exposing them, and Monster Product Reality acceptance and the scholarly-baseline readability judgment remain undemonstrated, so #107 is not closed by this change. Not run in this sandbox: pytest/browser suites (no poetry env); JS syntax-checked with `node --check` only.
+
+
+### 2026-12-27 ? Local claim-detail study attributes (#107)
+
+The linked local Evidence Record detail now reads and displays existing optional
+Core JSONL dose, duration, measurement method, effect size and confidence
+interval strings verbatim. Older records, null/blank statements and unsupported
+value shapes remain explicitly not recorded. This does not parse prose, calculate
+statistics, change the AI report contract, or add a claim link for online-only
+excerpt IDs. The broader deployed acceptance and scholarly-baseline judgment
+remain outstanding.

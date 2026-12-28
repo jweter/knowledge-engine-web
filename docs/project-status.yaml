@@ -17,6 +17,8 @@ latest_change_2026_12_26_mobile_review_path: "Issue #140: mobile review history 
 
 latest_change_2026_12_26_research_job_path: "Issue #93 criterion 5: the durable Web research-job poll reader now encodes literal configured SQLite paths before adding its read-only URI option, matching the session-status reader. Regression tests cover absolute and relative paths with fragment/percent-escape characters, missing and conflicting alias files, and unchanged store contents. Broader Research Report and deployed resume acceptance remain open."
 
+latest_change_2026_12_27_source_attributes: "Issue #107: linked local claim detail displays the existing optional Core EvidenceRecord dose, duration, measurement method, effect size and confidence interval source statements. Missing, blank or non-string values remain unavailable; no numerical inference or report schema change. Online-only excerpt details and packaged research/readability acceptance remain open."
+
 product_decisions:
   - decided_at: "2026-09-11"
     decision: "Paid Render Research infrastructure (render.research.yaml: the persistent Web disk plus dedicated private Ollama service/model disk) is intentionally deferred. Jeremy confirmed zero-additional-cost/local infrastructure is now the authoritative path for operating and verifying Research capability, including Monster #79 acceptance -- not the paid hosted Render Blueprint."
